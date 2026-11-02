@@ -1,0 +1,32 @@
+{
+  "metrics": [
+    {
+      "asset_id": "org",
+      "metric": "public_buckets",
+      "value": 4,
+      "source_tool": "Wiz_Cloud_Security",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "org",
+      "metric": "backup_tested",
+      "value": 1.0,
+      "source_tool": "AWS_Backup_Audit",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "org",
+      "metric": "patch_sla_compliance",
+      "value": 0.765,
+      "source_tool": "Qualys_Patch_Management",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "org",
+      "metric": "log_coverage",
+      "value": 0.926,
+      "source_tool": "Splunk_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    }
+  ]
+}
