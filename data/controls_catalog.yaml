@@ -1,0 +1,193 @@
+# Controls & Remediation Actions Catalog
+# Canonical security remediation actions for Cyber Risk Quantification and Optimization
+
+actions:
+  - id: "act_mfa_privileged"
+    name: "Enforce Hardware FIDO2 MFA on All Privileged & Cloud Accounts"
+    kind: "control"
+    cost_inr:
+      min: 1200000.0   # ₹12 Lakh
+      mode: 2500000.0  # ₹25 Lakh
+      max: 4500000.0   # ₹45 Lakh
+    effort_hours: 180
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "account_takeover"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.70
+          mode: 0.85
+          max: 0.95
+      - threat_type: "insider_misuse"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.20
+          mode: 0.35
+          max: 0.50
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-PR.AC-01"
+      - "ISO-A.9.4.2"
+      - "CIS-06.1"
+      - "DPDP-SEC-01"
+
+  - id: "act_edr_managed"
+    name: "Deploy Managed EDR / 24x7 Active Threat Hunting Fleetwide"
+    kind: "control"
+    cost_inr:
+      min: 3500000.0   # ₹35 Lakh
+      mode: 6000000.0  # ₹60 Lakh
+      max: 11000000.0  # ₹1.1 Crore
+    effort_hours: 320
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "ransomware"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.60
+          mode: 0.75
+          max: 0.88
+      - threat_type: "data_exfiltration"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.40
+          mode: 0.55
+          max: 0.70
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-DE.CM-01"
+      - "ISO-A.12.2.1"
+      - "CIS-10.1"
+      - "CERT-IN-DIR-04"
+
+  - id: "act_immutable_backup"
+    name: "Air-Gapped Immutable Object Storage Backups with Tested DR"
+    kind: "control"
+    cost_inr:
+      min: 2000000.0   # ₹20 Lakh
+      mode: 4200000.0  # ₹42 Lakh
+      max: 8000000.0   # ₹80 Lakh
+    effort_hours: 240
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "ransomware"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.65
+          mode: 0.80
+          max: 0.92
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-PR.IP-04"
+      - "ISO-A.12.3.1"
+      - "CIS-11.1"
+      - "CERT-IN-DIR-08"
+
+  - id: "act_dlp_and_tokenization"
+    name: "Enterprise Data Loss Prevention (DLP) & DB Field Encryption"
+    kind: "control"
+    cost_inr:
+      min: 4000000.0   # ₹40 Lakh
+      mode: 8500000.0  # ₹85 Lakh
+      max: 16000000.0  # ₹1.6 Crore
+    effort_hours: 450
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "data_exfiltration"
+        asset_scope: "database"
+        effectiveness:
+          min: 0.55
+          mode: 0.70
+          max: 0.85
+      - threat_type: "insider_misuse"
+        asset_scope: "database"
+        effectiveness:
+          min: 0.45
+          mode: 0.60
+          max: 0.75
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-PR.DS-01"
+      - "ISO-A.10.1.1"
+      - "CIS-03.1"
+      - "DPDP-SEC-02"
+
+  - id: "act_cloud_anti_ddos"
+    name: "Cloud Edge WAF & Automated Anycast Anti-DDoS Scrubbing"
+    kind: "control"
+    cost_inr:
+      min: 1500000.0   # ₹15 Lakh
+      mode: 3000000.0  # ₹30 Lakh
+      max: 6000000.0   # ₹60 Lakh
+    effort_hours: 120
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "ddos"
+        asset_scope: "web_app"
+        effectiveness:
+          min: 0.75
+          mode: 0.90
+          max: 0.98
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-PR.AC-05"
+      - "ISO-A.13.1.1"
+      - "CIS-13.1"
+
+  - id: "act_zero_trust_segmentation"
+    name: "Zero Trust Microsegmentation for Core Financial Enclaves"
+    kind: "control"
+    cost_inr:
+      min: 5000000.0   # ₹50 Lakh
+      mode: 9500000.0  # ₹95 Lakh
+      max: 18000000.0  # ₹1.8 Crore
+    effort_hours: 500
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "ransomware"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.50
+          mode: 0.65
+          max: 0.80
+      - threat_type: "third_party_compromise"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.40
+          mode: 0.55
+          max: 0.70
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-PR.AC-04"
+      - "ISO-A.13.1.3"
+      - "CIS-12.1"
+
+  - id: "act_vendor_risk_governance"
+    name: "Continuous Third-Party Vendor Risk Monitoring & Audit"
+    kind: "process"
+    cost_inr:
+      min: 1000000.0   # ₹10 Lakh
+      mode: 2200000.0  # ₹22 Lakh
+      max: 4000000.0   # ₹40 Lakh
+    effort_hours: 150
+    removes_findings: []
+    scenario_effects:
+      - threat_type: "third_party_compromise"
+        asset_scope: "all"
+        effectiveness:
+          min: 0.50
+          mode: 0.65
+          max: 0.80
+    depends_on: []
+    excludes: []
+    framework_controls:
+      - "NIST-ID.SC-01"
+      - "ISO-A.15.1.1"
+      - "CIS-15.1"
+      - "CERT-IN-DIR-06"
