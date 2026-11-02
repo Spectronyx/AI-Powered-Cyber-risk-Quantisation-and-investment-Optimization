@@ -1,0 +1,46 @@
+{
+  "metrics": [
+    {
+      "asset_id": "org",
+      "metric": "edr_coverage",
+      "value": 0.855,
+      "source_tool": "CrowdStrike_Falcon",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Retail Banking",
+      "metric": "edr_coverage",
+      "value": 0.802,
+      "source_tool": "CrowdStrike_Falcon",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Corporate Payments",
+      "metric": "edr_coverage",
+      "value": 0.84,
+      "source_tool": "CrowdStrike_Falcon",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Wealth Management",
+      "metric": "edr_coverage",
+      "value": 0.918,
+      "source_tool": "CrowdStrike_Falcon",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Digital Lending",
+      "metric": "edr_coverage",
+      "value": 0.917,
+      "source_tool": "CrowdStrike_Falcon",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Core Infrastructure",
+      "metric": "edr_coverage",
+      "value": 0.757,
+      "source_tool": "CrowdStrike_Falcon",
+      "observed_at": "2024-03-25T10:00:00Z"
+    }
+  ]
+}

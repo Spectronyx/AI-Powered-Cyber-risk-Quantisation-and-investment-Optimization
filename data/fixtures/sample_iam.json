@@ -1,0 +1,53 @@
+{
+  "metrics": [
+    {
+      "asset_id": "org",
+      "metric": "mfa_coverage",
+      "value": 0.91,
+      "source_tool": "Okta_Identity_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "org",
+      "metric": "privileged_accounts_without_mfa",
+      "value": 3,
+      "source_tool": "Azure_Active_Directory",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Retail Banking",
+      "metric": "mfa_coverage",
+      "value": 0.746,
+      "source_tool": "Okta_Identity_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Corporate Payments",
+      "metric": "mfa_coverage",
+      "value": 0.872,
+      "source_tool": "Okta_Identity_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Wealth Management",
+      "metric": "mfa_coverage",
+      "value": 0.754,
+      "source_tool": "Okta_Identity_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Digital Lending",
+      "metric": "mfa_coverage",
+      "value": 0.906,
+      "source_tool": "Okta_Identity_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    },
+    {
+      "asset_id": "unit:Core Infrastructure",
+      "metric": "mfa_coverage",
+      "value": 0.859,
+      "source_tool": "Okta_Identity_Cloud",
+      "observed_at": "2024-03-25T10:00:00Z"
+    }
+  ]
+}
