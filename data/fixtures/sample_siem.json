@@ -1,0 +1,36 @@
+{
+  "reporting_period_years": 1.0,
+  "source": "Splunk_Enterprise_SIEM",
+  "events": [
+    {
+      "threat_type": "ransomware",
+      "observed_events": 0,
+      "timeframe_years": 1.0
+    },
+    {
+      "threat_type": "data_exfiltration",
+      "observed_events": 0,
+      "timeframe_years": 1.0
+    },
+    {
+      "threat_type": "account_takeover",
+      "observed_events": 1,
+      "timeframe_years": 1.0
+    },
+    {
+      "threat_type": "ddos",
+      "observed_events": 1,
+      "timeframe_years": 1.0
+    },
+    {
+      "threat_type": "insider_misuse",
+      "observed_events": 0,
+      "timeframe_years": 1.0
+    },
+    {
+      "threat_type": "third_party_compromise",
+      "observed_events": 0,
+      "timeframe_years": 1.0
+    }
+  ]
+}
