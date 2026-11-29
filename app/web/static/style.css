@@ -33,14 +33,6 @@ body {
 .brand { font-size: 1.35rem; font-weight: 750; color: #fff; text-decoration: none; }
 .tagline { color: #c9d7e8; font-size: 0.88rem; }
 
-.assumption-banner {
-  padding: 10px 28px;
-  background: var(--warn-bg);
-  color: var(--warn-ink);
-  font-weight: 650;
-  border-bottom: 1px solid #efd99b;
-}
-
 .nav {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +69,7 @@ body {
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
 
 .chart { min-height: 320px; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 

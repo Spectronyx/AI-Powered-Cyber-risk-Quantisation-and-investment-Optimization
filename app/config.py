@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     version: str = "0.1.0"
     seed: int = 42
     n_trials: int = 10000
+    ui_n_trials: int = Field(default=1000, ge=1, le=50_000)
     db_url: str = "sqlite:///riskopt.db"
     anthropic_api_key: str | None = None
     anthropic_model: str = "claude-3-5-sonnet-20241022"

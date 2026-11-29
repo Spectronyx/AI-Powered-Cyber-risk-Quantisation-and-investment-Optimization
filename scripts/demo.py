@@ -102,7 +102,6 @@ def main() -> None:
     )
 
     print("RiskOpt — FAIR quantification demo (synthetic inputs, INR)")
-    print("Inputs are modelled assumptions. The decision logic is what is being demonstrated.")
     print(f"seed={settings.seed}  trials={n_trials}  input_hash={baseline.input_hash[:16]}")
     print()
     print(f"{'Portfolio':<22} {'Mean':>12} {'P50':>12} {'P10':>12} {'P99':>12}")

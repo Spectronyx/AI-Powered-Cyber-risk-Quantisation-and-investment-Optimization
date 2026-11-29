@@ -46,7 +46,7 @@ def test_scanner_upload_persists_and_carries_provenance(
     assert payload["source"] == "scanner"
     assert payload["counts"]["findings"] == 1461
     assert payload["input_provenance"] == "ingested"
-    assert "modelled assumptions" in payload["assumption_warning"]
+    assert "not measured losses" in payload["assumption_warning"]
     with Session(engine) as session:
         assert len(session.exec(select(FindingRecord)).all()) == 1461
 

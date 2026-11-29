@@ -10,7 +10,7 @@ Rules that apply to every file you write:
 2. **No placeholder code, no `TODO`, no `pass` stubs, no fake "magic numbers" inline.** Every numeric assumption lives in `data/priors.yaml` with `source`, `confidence` (low/med/high) and `min/mode/max`.
 3. **Never present a single-point rupee figure.** Every monetary output is a distribution summary: `mean, p10, p50, p90, p95, p99`. The API and dashboard must always return and show the range.
 4. **Determinism:** all randomness goes through one seeded `numpy.random.Generator` factory. Same seed + same inputs = identical outputs.
-5. **Honesty about inputs:** the system is demonstrated on synthetic and public data. Every API response that contains money includes `"input_provenance": "synthetic|public_prior|ingested"` and `"assumption_warning"` text. The dashboard shows a permanent banner: "Inputs are modelled assumptions. The decision logic is what is being demonstrated."
+5. **Honesty about inputs:** the system is demonstrated on synthetic and public data. Every API response that contains money includes `"input_provenance": "synthetic|public_prior|ingested"` and `"assumption_warning"` text stating that the rupee values are estimates, not measured losses.
 6. **The LLM never generates numbers.** Any natural-language layer must call the deterministic engines as tools and quote their outputs.
 7. **All money is INR (float64 internally).** Provide `format_inr()` that renders lakh/crore (for example `₹4.82 Cr`, `₹37.5 L`).
 8. **Write tests alongside code.** A phase is not done until `pytest -q` is green.
@@ -28,7 +28,7 @@ Terminology: "quantification" in this project means **cyber risk quantification*
 - pyyaml, jinja2, python-multipart, httpx, apscheduler
 - anthropic (optional, only for the NL query layer)
 - pytest, pytest-asyncio, hypothesis, ruff, mypy
-- Frontend: server-rendered Jinja2 + Plotly.js (CDN) + vanilla JS. No Node build step.
+- Frontend: server-rendered Jinja2 + local SVG chart helpers + vanilla JS. No Node build step, no CDN bundle.
 
 ---
 

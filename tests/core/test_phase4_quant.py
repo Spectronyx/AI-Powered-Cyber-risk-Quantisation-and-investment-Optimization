@@ -142,7 +142,7 @@ def test_distribution_summary_has_all_six_money_fields() -> None:
 def test_snapshot_carries_provenance_and_warning() -> None:
     snapshot = run_quantification(_request()).snapshot
     assert snapshot.input_provenance == InputProvenance.SYNTHETIC
-    assert "modelled assumptions" in snapshot.assumption_warning
+    assert "not measured losses" in snapshot.assumption_warning
     assert snapshot.n_trials == 256
     assert snapshot.seed == 42
 

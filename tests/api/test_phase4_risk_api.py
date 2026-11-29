@@ -38,7 +38,7 @@ def test_risk_summary_contract(risk_client: tuple[TestClient, Engine]) -> None:
     payload = response.json()
     assert set(payload["org_ale_summary"]) == {"mean", "p10", "p50", "p90", "p95", "p99"}
     assert payload["input_provenance"] == "synthetic"
-    assert "modelled assumptions" in payload["assumption_warning"]
+    assert "not measured losses" in payload["assumption_warning"]
     assert payload["n_trials"] == 128
     assert payload["seed"] == 7
     assert len(payload["lec_points"]) >= 2

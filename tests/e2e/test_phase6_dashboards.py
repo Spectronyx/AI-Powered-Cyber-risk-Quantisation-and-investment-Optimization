@@ -12,8 +12,6 @@ from app.db import get_session, make_engine
 from app.main import app
 from scripts.seed_db import seed_database
 
-BANNER = "Inputs are modelled assumptions. The decision logic is what is being demonstrated."
-
 
 @pytest.fixture()
 def web_client(tmp_path: Path) -> Iterator[TestClient]:
@@ -42,13 +40,13 @@ def web_client(tmp_path: Path) -> Iterator[TestClient]:
         "/dashboards/assets",
     ],
 )
-def test_dashboard_renders_with_permanent_banner(
-    web_client: TestClient, path: str
-) -> None:
+def test_dashboard_renders_with_local_charts(web_client: TestClient, path: str) -> None:
     response = web_client.get(path)
     assert response.status_code == 200
-    assert BANNER in response.text
-    assert "plotly" in response.text.lower()
+    assert "/static/charts.js" in response.text
+    assert "cdn.plot.ly" not in response.text.lower()
+    assert "Inputs are modelled assumptions" not in response.text
+    assert "1000" in response.text
 
 
 def test_root_redirects_to_executive_dashboard(web_client: TestClient) -> None:
@@ -58,9 +56,14 @@ def test_root_redirects_to_executive_dashboard(web_client: TestClient) -> None:
 
 
 def test_static_assets_are_served(web_client: TestClient) -> None:
+    charts = web_client.get("/static/charts.js")
+    assert charts.status_code == 200
+    assert "chartLine" in charts.text
+    assert "chartBar" in charts.text
     script = web_client.get("/static/app.js")
     assert script.status_code == 200
     assert "formatINR" in script.text
+    assert "Plotly" not in script.text
     styles = web_client.get("/static/style.css")
     assert styles.status_code == 200
-    assert "assumption-banner" in styles.text
+    assert "assumption-banner" not in styles.text

@@ -17,12 +17,11 @@ templates = Jinja2Templates(directory=Path(settings.base_dir) / "app" / "web" / 
 
 
 def _context(page: str) -> dict[str, object]:
-    """Shared template context, including the permanent honesty banner switch."""
+    """Shared template context; dashboards use a smaller trial count for speed."""
     return {
         "page": page,
         "seed": settings.seed,
-        "n_trials": settings.n_trials,
-        "show_banner": True,
+        "n_trials": settings.ui_n_trials,
     }
 
 

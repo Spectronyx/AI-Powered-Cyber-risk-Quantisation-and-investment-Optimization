@@ -34,7 +34,7 @@ def optimize_client(tmp_path: Path) -> Iterator[TestClient]:
 
 def _assert_money_contract(payload: dict[str, object]) -> None:
     assert payload["input_provenance"] == "synthetic"
-    assert "modelled assumptions" in str(payload["assumption_warning"])
+    assert "not measured losses" in str(payload["assumption_warning"])
 
 
 def test_actions_endpoint_exposes_cost_distributions(

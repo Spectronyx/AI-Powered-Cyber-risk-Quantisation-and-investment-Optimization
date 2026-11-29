@@ -40,7 +40,7 @@ def phase6_client(tmp_path: Path) -> Iterator[TestClient]:
 
 def _assert_provenance(payload: dict[str, object]) -> None:
     assert payload["input_provenance"] in {"synthetic", "public_prior", "ingested"}
-    assert "modelled assumptions" in str(payload["assumption_warning"])
+    assert "not measured losses" in str(payload["assumption_warning"])
 
 
 def _assert_distribution(payload: dict[str, object]) -> None:

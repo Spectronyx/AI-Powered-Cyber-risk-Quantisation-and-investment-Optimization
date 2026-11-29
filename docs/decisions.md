@@ -10,7 +10,8 @@
   - Pure computation modules located in `app/core/` have **zero** dependencies on FastAPI or SQLModel/SQLite.
   - All stochastic samplers use seeded numpy Generator instances with support for common random numbers (CRN) by accepting uniform random inputs `u`.
   - Database persistence uses SQLModel (`riskopt.db`).
-  - Web UI uses server-rendered Jinja2 templates with Plotly.js CDN and vanilla JS, requiring no Node build step.
+  - Web UI uses server-rendered Jinja2 templates with vanilla JS and local SVG chart helpers,
+    requiring no Node build step and no external chart bundle.
   - Package is installed in editable mode (`pip install -e .`).
 
 ### ADR-002: Determinism and Random Number Generation
@@ -135,8 +136,9 @@
     validates every numeric token of the answer against those quotes. The optional Anthropic call
     may only paraphrase quotes and is discarded if it introduces an unquoted number. All invocations
     are recorded as `tool_calls`/`tool_results` in the response.
-  - `app/web/` dashboards are server-rendered Jinja2 + Plotly.js (CDN) with vanilla JS; every rupee
-    value is rendered as a `mean/p10/p50/p90/p95/p99` card under a permanent assumption banner.
+  - `app/web/` dashboards are server-rendered Jinja2 with vanilla JS and local SVG charts; every
+    rupee value is rendered as a `mean/p10/p50/p90/p95/p99` card. Browser pages use
+    `UI_N_TRIALS` (default 1000) so they load quickly; API clients and the demo keep `N_TRIALS`.
   - `app/scheduler.py` runs one-shot or interval re-quantification but is disabled unless
     `ENABLE_SCHEDULER=true`; `app/api/events.py` fans snapshots out over SSE via a loop-bound
     `EventHub`. Snapshot writes go through the shared `upsert_snapshot` helper for idempotency.

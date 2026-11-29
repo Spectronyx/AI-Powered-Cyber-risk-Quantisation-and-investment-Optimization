@@ -1,8 +1,6 @@
 "use strict";
 
 const DIST_KEYS = ["mean", "p10", "p50", "p90", "p95", "p99"];
-const PLOT_LAYOUT = { margin: { t: 30, r: 20, b: 50, l: 70 }, paper_bgcolor: "white", plot_bgcolor: "white" };
-const PLOT_CONFIG = { responsive: true, displaylogo: false };
 
 function formatINR(amount) {
   const sign = amount < 0 ? "-" : "";
@@ -57,19 +55,19 @@ async function renderExecutive() {
     const data = await apiGet(`/api/risk/summary?${simulationParams()}`);
     renderCards(document.getElementById("executive-summary"), data.org_ale_summary, "ALE");
     const lec = data.lec_points || [];
-    Plotly.newPlot("lec-chart", [{
-      x: lec.map((point) => point.loss_inr),
-      y: lec.map((point) => point.exceedance_probability),
-      mode: "lines",
-      name: "exceedance",
-    }], { ...PLOT_LAYOUT, title: "Loss exceedance curve", xaxis: { title: "Loss (INR)" }, yaxis: { title: "Probability" } }, PLOT_CONFIG);
+    chartLine("lec-chart", lec.map((point) => ({ x: point.loss_inr, y: point.exceedance_probability })), {
+      title: "Loss exceedance curve",
+      xLabel: "Loss (INR)",
+      yLabel: "Probability",
+      formatY: (v) => `${Math.round(v * 100)}%`,
+      formatX: (v) => formatINR(v),
+    });
     const units = Object.entries(data.by_unit || {});
-    Plotly.newPlot("unit-chart", [{
-      x: units.map(([name]) => name),
-      y: units.map(([, summary]) => summary.mean),
-      type: "bar",
-      name: "mean",
-    }], { ...PLOT_LAYOUT, title: "Expected annual loss by unit", yaxis: { title: "INR" } }, PLOT_CONFIG);
+    chartBar("unit-chart", units.map(([name]) => name), units.map(([, summary]) => summary.mean), {
+      title: "Expected annual loss by unit",
+      yLabel: "INR",
+      formatY: formatINR,
+    });
     setupLive();
   } catch (error) {
     document.getElementById("executive-summary").textContent = error.message;
@@ -85,14 +83,18 @@ async function renderOptimizer() {
     const actions = document.getElementById("selected-actions");
     if (actions) actions.textContent = data.selected_actions.length ? data.selected_actions.join(", ") : "No actions selected at this budget.";
     renderCards(document.getElementById("optimizer-summary"), data.portfolio.residual_ale_summary, "Residual");
-    const frontier = await apiGet(`/api/optimize/frontier?max_budget_inr=${budget}&points=8&${simulationParams()}`);
-    Plotly.newPlot("frontier-chart", [{
-      x: frontier.points.map((point) => point.budget_inr),
-      y: frontier.points.map((point) => point.portfolio.residual_ale_summary.mean),
-      mode: "lines+markers",
-      name: "residual ALE",
-      marker: { color: frontier.points.map((point) => point.is_knee ? "#ef6c00" : "#0b6e75"), size: frontier.points.map((point) => point.is_knee ? 14 : 8) },
-    }], { ...PLOT_LAYOUT, title: "Residual ALE vs budget (orange = knee)", xaxis: { title: "Budget (INR)" }, yaxis: { title: "Mean residual ALE (INR)" } }, PLOT_CONFIG);
+    const frontier = await apiGet(`/api/optimize/frontier?max_budget_inr=${budget}&points=5&${simulationParams()}`);
+    chartLine("frontier-chart", frontier.points.map((point) => ({
+      x: point.budget_inr,
+      y: point.portfolio.residual_ale_summary.mean,
+    })), {
+      title: "Residual ALE vs budget (orange = knee)",
+      xLabel: "Budget (INR)",
+      yLabel: "Mean residual ALE (INR)",
+      highlightIndex: frontier.points.findIndex((point) => point.is_knee),
+      formatY: formatINR,
+      formatX: formatINR,
+    });
   } catch (error) {
     document.getElementById("optimizer-summary").textContent = error.message;
   }
@@ -137,18 +139,15 @@ async function renderFrameworks() {
   const actionText = document.getElementById("actions")?.value || "";
   const actions = actionText.split(",").map((item) => item.trim()).filter(Boolean).join(",");
   try {
-    const maps = await apiGet("/api/frameworks/maps");
     const coverageData = await apiGet(`/api/frameworks/coverage?actions=${encodeURIComponent(actions)}`);
     const rows = coverageData.coverage || [];
-    Plotly.newPlot("framework-chart", [{
-      x: rows.map((row) => row.framework),
-      y: rows.map((row) => row.coverage_ratio),
-      type: "bar",
-      name: "covered",
-    }], { ...PLOT_LAYOUT, title: "Covered framework controls", yaxis: { title: "Coverage ratio", range: [0, 1] } }, PLOT_CONFIG);
+    chartBar("framework-chart", rows.map((row) => row.framework), rows.map((row) => row.coverage_ratio), {
+      title: "Covered framework controls",
+      yLabel: "Coverage ratio",
+      formatY: (v) => `${Math.round(v * 100)}%`,
+    });
     const gaps = rows.flatMap((row) => row.controls.filter((control) => control.status === "gap").map((control) => `${row.framework}: ${control.id}`));
     document.getElementById("gap-list").textContent = gaps.length ? gaps.join(" · ") : "No gaps for the selected portfolio.";
-    void maps;
   } catch (error) {
     document.getElementById("framework-chart").textContent = error.message;
   }

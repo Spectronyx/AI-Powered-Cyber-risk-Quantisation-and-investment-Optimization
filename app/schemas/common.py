@@ -6,7 +6,6 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 DEFAULT_ASSUMPTION_WARNING = (
-    "Inputs are modelled assumptions. The decision logic is what is being demonstrated. "
     "Monetary values are synthetic/public-prior estimates in INR, not measured losses."
 )
 

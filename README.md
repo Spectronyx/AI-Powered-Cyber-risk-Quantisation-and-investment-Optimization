@@ -10,8 +10,6 @@
 
 Continuous cyber risk quantification and budget optimisation. Python 3.11, FastAPI, SQLite, NumPy and SciPy. Built for SIH26105.
 
-> Inputs are modelled assumptions. The decision logic is what is being demonstrated.
-
 ## What it does
 
 Security budgets are usually argued with severity scores. RiskOpt estimates annual loss in rupees as a range, then works out which controls to fund under a budget.
@@ -110,7 +108,7 @@ app/
   ingest/        adapters, normalisation, enrichment, persistence
   api/           routers and shared analysis/service helpers
   nlq/           rules parser, deterministic tools, audited agent
-  web/           Jinja2 templates, Plotly and vanilla JS
+  web/           Jinja2 templates and local SVG chart helpers
   scheduler.py   opt-in continuous re-quantification
 data/
   priors.yaml, threat_scenarios.yaml, controls_catalog.yaml
