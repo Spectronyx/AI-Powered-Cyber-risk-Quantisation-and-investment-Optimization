@@ -1,0 +1,19 @@
+{
+  "framework": "Digital Personal Data Protection Act 2023",
+  "version": "2023",
+  "source": "DPDP Act 2023, Section 8 (reasonable security safeguards) and Schedule",
+  "controls": [
+    {
+      "id": "DPDP-SEC-01",
+      "title": "Reasonable security safeguards for authentication of personal data access",
+      "category": "Security Safeguards",
+      "action_ids": ["act_mfa_privileged"]
+    },
+    {
+      "id": "DPDP-SEC-02",
+      "title": "Reasonable security safeguards preventing unauthorized data processing",
+      "category": "Security Safeguards",
+      "action_ids": ["act_dlp_and_tokenization"]
+    }
+  ]
+}

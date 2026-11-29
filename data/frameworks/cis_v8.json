@@ -1,0 +1,49 @@
+{
+  "framework": "CIS Controls v8",
+  "version": "8",
+  "source": "Center for Internet Security Controls v8, https://www.cisecurity.org/controls/v8",
+  "controls": [
+    {
+      "id": "CIS-06.1",
+      "title": "Establish and maintain an inventory of all accounts",
+      "category": "Identity and Access Management",
+      "action_ids": ["act_mfa_privileged"]
+    },
+    {
+      "id": "CIS-10.1",
+      "title": "Ensure anti-malware software is deployed and actively monitored",
+      "category": "Malware Defenses",
+      "action_ids": ["act_edr_managed"]
+    },
+    {
+      "id": "CIS-11.1",
+      "title": "Establish and maintain a data recovery process with tested backups",
+      "category": "Data Recovery",
+      "action_ids": ["act_immutable_backup"]
+    },
+    {
+      "id": "CIS-03.1",
+      "title": "Establish and maintain a data inventory and protect sensitive data",
+      "category": "Data Protection",
+      "action_ids": ["act_dlp_and_tokenization"]
+    },
+    {
+      "id": "CIS-13.1",
+      "title": "Establish and maintain a network architecture documentation baseline",
+      "category": "Network Infrastructure Management",
+      "action_ids": ["act_cloud_anti_ddos"]
+    },
+    {
+      "id": "CIS-12.1",
+      "title": "Ensure network infrastructure is configured with segmentation",
+      "category": "Network Infrastructure Management",
+      "action_ids": ["act_zero_trust_segmentation"]
+    },
+    {
+      "id": "CIS-15.1",
+      "title": "Establish and maintain an inventory of service providers",
+      "category": "Service Provider Management",
+      "action_ids": ["act_vendor_risk_governance"]
+    }
+  ]
+}
