@@ -1,0 +1,25 @@
+{
+  "framework": "CERT-In Cyber Security Directions 2022",
+  "version": "April 2022",
+  "source": "CERT-In Directions under Section 70B(6) of the IT Act 2000, April 2022",
+  "controls": [
+    {
+      "id": "CERT-IN-DIR-04",
+      "title": "Continuous monitoring of networks and systems for security incidents",
+      "category": "Monitoring and Detection",
+      "action_ids": ["act_edr_managed"]
+    },
+    {
+      "id": "CERT-IN-DIR-06",
+      "title": "Due diligence and security review of third-party vendors and outsourced services",
+      "category": "Third-Party Risk",
+      "action_ids": ["act_vendor_risk_governance"]
+    },
+    {
+      "id": "CERT-IN-DIR-08",
+      "title": "Periodic backup of data and testing of restoration procedures",
+      "category": "Resilience",
+      "action_ids": ["act_immutable_backup"]
+    }
+  ]
+}

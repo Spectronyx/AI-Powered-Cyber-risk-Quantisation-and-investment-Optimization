@@ -1,0 +1,49 @@
+{
+  "framework": "NIST Cybersecurity Framework 2.0",
+  "version": "2.0",
+  "source": "NIST CSF 2.0 (February 2024), https://www.nist.gov/cyberframework",
+  "controls": [
+    {
+      "id": "NIST-PR.AC-01",
+      "title": "Identities and credentials are issued, managed, verified, revoked, and audited",
+      "category": "PR.AA",
+      "action_ids": ["act_mfa_privileged"]
+    },
+    {
+      "id": "NIST-PR.AC-04",
+      "title": "Access permissions and authorizations are managed using least privilege",
+      "category": "PR.AA",
+      "action_ids": ["act_zero_trust_segmentation"]
+    },
+    {
+      "id": "NIST-PR.AC-05",
+      "title": "Network integrity and availability are protected from external attack",
+      "category": "PR.AA",
+      "action_ids": ["act_cloud_anti_ddos"]
+    },
+    {
+      "id": "NIST-DE.CM-01",
+      "title": "Networks and network services are monitored to detect malicious activity",
+      "category": "DE.CM",
+      "action_ids": ["act_edr_managed"]
+    },
+    {
+      "id": "NIST-PR.IP-04",
+      "title": "Data is backed up and backups are protected from unauthorized alteration",
+      "category": "PR.IP",
+      "action_ids": ["act_immutable_backup"]
+    },
+    {
+      "id": "NIST-PR.DS-01",
+      "title": "Data-at-rest, in-transit, and in-use are protected via encryption/tokenization",
+      "category": "PR.DS",
+      "action_ids": ["act_dlp_and_tokenization"]
+    },
+    {
+      "id": "NIST-ID.SC-01",
+      "title": "Cybersecurity supply-chain risk management is established and governed",
+      "category": "ID.SC",
+      "action_ids": ["act_vendor_risk_governance"]
+    }
+  ]
+}
