@@ -1,0 +1,242 @@
+# Cyber Risk Quantification Priors and Empirical Calibration Parameters
+# All monetary figures are in Indian Rupees (INR)
+# Confidence scale: low | med | high
+
+hazard_model:
+  kev_floor:
+    min: 0.15
+    mode: 0.25
+    max: 0.45
+    unit: "probability"
+    source: "CISA Known Exploited Vulnerabilities (KEV) Catalog & FIRST EPSS v3 empirical exploitation telemetry"
+    confidence: "med"
+  exposure_factors:
+    internet:
+      min: 0.85
+      mode: 1.00
+      max: 1.00
+      unit: "multiplier"
+      source: "FIRST EPSS empirical network topology exploitation data"
+      confidence: "med"
+    internal:
+      min: 0.20
+      mode: 0.35
+      max: 0.50
+      unit: "multiplier"
+      source: "Mandiant M-Trends / Verizon DBIR lateral movement likelihood"
+      confidence: "med"
+    isolated:
+      min: 0.01
+      mode: 0.05
+      max: 0.10
+      unit: "multiplier"
+      source: "Air-gapped / segmented industrial control risk assessments"
+      confidence: "low"
+  cvss_to_epss_imputation:
+    # Monotone mapping used when EPSS 30-day score is absent
+    none_low: # CVSS 0.0 - 3.9
+      min: 0.0005
+      mode: 0.0010
+      max: 0.0030
+      unit: "probability_30d"
+      source: "FIRST EPSS v3 empirical percentiles for CVSS < 4.0"
+      confidence: "med"
+    medium: # CVSS 4.0 - 6.9
+      min: 0.0020
+      mode: 0.0050
+      max: 0.0100
+      unit: "probability_30d"
+      source: "FIRST EPSS v3 empirical percentiles for CVSS 4.0-6.9"
+      confidence: "med"
+    high: # CVSS 7.0 - 8.9
+      min: 0.0150
+      mode: 0.0300
+      max: 0.0600
+      unit: "probability_30d"
+      source: "FIRST EPSS v3 empirical percentiles for CVSS 7.0-8.9"
+      confidence: "med"
+    critical: # CVSS 9.0 - 10.0
+      min: 0.0800
+      mode: 0.1200
+      max: 0.2500
+      unit: "probability_30d"
+      source: "FIRST EPSS v3 empirical percentiles for CVSS 9.0-10.0"
+      confidence: "med"
+
+criticality_multipliers:
+  crit_1:
+    multiplier: 0.40
+    source: "Internal Asset Hierarchy Model (Non-critical supporting system)"
+    confidence: "med"
+  crit_2:
+    multiplier: 0.70
+    source: "Internal Asset Hierarchy Model (Low-impact departmental workload)"
+    confidence: "med"
+  crit_3:
+    multiplier: 1.00
+    source: "Internal Asset Hierarchy Model (Standard production workload)"
+    confidence: "med"
+  crit_4:
+    multiplier: 1.60
+    source: "Internal Asset Hierarchy Model (Business-critical tier 1 platform)"
+    confidence: "med"
+  crit_5:
+    multiplier: 2.50
+    source: "Internal Asset Hierarchy Model (Crown jewel / core transaction system)"
+    confidence: "med"
+
+simulation:
+  epistemic_sigma_lambda:
+    min: 0.20
+    mode: 0.30
+    max: 0.45
+    unit: "std_dev"
+    source: "FAIR-U epistemic uncertainty standard modeling guidelines"
+    confidence: "med"
+  systemic_sigma_sys:
+    min: 0.15
+    mode: 0.25
+    max: 0.40
+    unit: "std_dev"
+    source: "Mass exploitation / supply-chain correlated shock modeling"
+    confidence: "low"
+  max_annual_events_vectorized: 25
+  default_n_trials: 10000
+
+threat_event_frequencies:
+  ransomware:
+    min: 0.05
+    mode: 0.20
+    max: 0.60
+    unit: "events_per_year"
+    source: "CERT-In Annual Cyber Threat Report & Sophos State of Ransomware India"
+    confidence: "low"
+  data_exfiltration:
+    min: 0.10
+    mode: 0.35
+    max: 0.85
+    unit: "events_per_year"
+    source: "Verizon Data Breach Investigations Report (DBIR) APAC telemetry"
+    confidence: "low"
+  account_takeover:
+    min: 0.20
+    mode: 0.60
+    max: 1.50
+    unit: "events_per_year"
+    source: "Microsoft Digital Defense Report identity attacks frequency"
+    confidence: "low"
+  ddos:
+    min: 0.10
+    mode: 0.40
+    max: 1.20
+    unit: "events_per_year"
+    source: "Cloudflare DDoS Threat Report - India Regional Infrastructure"
+    confidence: "low"
+  insider_misuse:
+    min: 0.02
+    mode: 0.10
+    max: 0.30
+    unit: "events_per_year"
+    source: "Ponemon Institute Cost of Insider Threats Global Report"
+    confidence: "low"
+  third_party_compromise:
+    min: 0.05
+    mode: 0.25
+    max: 0.70
+    unit: "events_per_year"
+    source: "CrowdStrike Global Threat Report supply chain telemetry"
+    confidence: "low"
+
+loss_magnitudes:
+  incident_response_cost:
+    min: 500000.0        # ₹5 Lakh
+    mode: 3500000.0      # ₹35 Lakh
+    max: 20000000.0      # ₹2 Crore
+    unit: "INR"
+    source: "IBM Security Cost of a Data Breach Report 2024 (India benchmark: avg detection & escalation)"
+    confidence: "low"
+  recovery_replacement_cost:
+    min: 1000000.0       # ₹10 Lakh
+    mode: 7500000.0      # ₹75 Lakh
+    max: 35000000.0      # ₹3.5 Crore
+    unit: "INR"
+    source: "Sophos State of Ransomware India - Mean Remediation & Restoration Costs"
+    confidence: "low"
+  legal_and_notification:
+    per_record_min: 50.0 # INR per compromised personal data record
+    per_record_mode: 250.0
+    per_record_max: 950.0
+    unit: "INR_per_record"
+    source: "IBM Cost of a Data Breach Report 2024 (India avg per-record breach expense: ~₹6,000 full life-cycle, ~₹250 direct legal/notif)"
+    confidence: "low"
+  reputation_damage:
+    # Secondary loss modeled via Lognormal with p5 and p95
+    p5: 1500000.0        # ₹15 Lakh
+    p95: 50000000.0      # ₹5 Crore
+    unit: "INR"
+    probability_p_secondary: 0.45
+    source: "Ponemon / IBM Lost Business & Customer Turnover Analysis India"
+    confidence: "low"
+  regulatory_penalties:
+    statutory_cap: 2500000000.0  # ₹250 Crore statutory limit under DPDP Act 2023 Schedule
+    p5: 5000000.0                # ₹50 Lakh minimum likely fine
+    p95: 150000000.0             # ₹15 Crore 95th percentile fine
+    probability_p_reg: 0.30
+    unit: "INR"
+    source: "Digital Personal Data Protection (DPDP) Act 2023, Section 33 & Schedule (Penalty up to ₹250 Cr for failure to take reasonable security safeguards)"
+    confidence: "low"
+  per_event_loss_cap: 3500000000.0 # ₹350 Crore absolute risk cap per single event
+
+# Observed posture is converted to a [0,1] multiplier on modelled control effectiveness.
+# Coverage metrics: target = mode; factor = min(1, observed / target).
+# Count metrics: tolerance = mode; factor decays linearly to 0 at max.
+posture_effectiveness:
+  mfa_coverage:
+    min: 0.60
+    mode: 0.90
+    max: 1.00
+    unit: "coverage_target_fraction"
+    source: "CIS Controls v8 06.1 privileged-account MFA target"
+    confidence: "low"
+  edr_coverage:
+    min: 0.70
+    mode: 0.95
+    max: 1.00
+    unit: "coverage_target_fraction"
+    source: "CIS Controls v8 10.1 fleet-wide EDR coverage target"
+    confidence: "low"
+  patch_sla_compliance:
+    min: 0.60
+    mode: 0.85
+    max: 1.00
+    unit: "coverage_target_fraction"
+    source: "CERT-In Directions 2022 patch-management compliance expectation"
+    confidence: "low"
+  backup_tested:
+    min: 0.50
+    mode: 1.00
+    max: 1.00
+    unit: "coverage_target_fraction"
+    source: "CIS Controls v8 11.1 tested-recovery target"
+    confidence: "low"
+  log_coverage:
+    min: 0.60
+    mode: 0.90
+    max: 1.00
+    unit: "coverage_target_fraction"
+    source: "CERT-In Directions 2022 logging/monitoring expectation"
+    confidence: "low"
+  privileged_accounts_without_mfa:
+    min: 0.0
+    mode: 2.0
+    max: 10.0
+    unit: "count_tolerance"
+    source: "CIS Controls v8 06.1 zero-standing-privileged-access target"
+    confidence: "low"
+  public_buckets:
+    min: 0.0
+    mode: 1.0
+    max: 5.0
+    unit: "count_tolerance"
+    source: "CIS Controls v8 03.1 no-public-sensitive-storage target"
+    confidence: "low"
