@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <h1>Framework coverage</h1>
+  <p>Public control mappings are scored against a selected remediation portfolio.</p>
+</section>
+
+<section class="panel">
+  <label for="actions">Selected action ids (comma-separated)</label>
+  <input id="actions" type="text" placeholder="act_mfa_privileged,act_edr_managed">
+  <button id="rerun" type="button">Refresh coverage</button>
+</section>
+
+<section class="panel">
+  <div id="framework-chart" class="chart"><span class="muted">Loading coverage…</span></div>
+</section>
+
+<section class="panel">
+  <h2>Gaps</h2>
+  <div id="gap-list" class="muted">Loading gaps…</div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderFrameworks();
+    document.getElementById("rerun").addEventListener("click", renderFrameworks);
+  });
+</script>
+{% endblock %}

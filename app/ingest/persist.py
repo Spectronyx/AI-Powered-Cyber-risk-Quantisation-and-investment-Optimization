@@ -1,5 +1,6 @@
-"""Idempotent persistence of canonical records to SQLite."""
+"""Idempotent persistence of canonical records and risk snapshots to SQLite."""
 
+import json
 from collections.abc import Sequence
 
 from sqlmodel import Session
@@ -7,8 +8,10 @@ from sqlmodel import Session
 from app.ingest.base import TelemetryObservation
 from app.models.asset import AssetRecord
 from app.models.finding import FindingRecord, PostureMetricRecord, TelemetryObservationRecord
+from app.models.snapshot import RiskSnapshotRecord
 from app.schemas.asset import AssetCreate
 from app.schemas.finding import FindingCreate, PostureMetricCreate
+from app.schemas.snapshot import RiskSnapshotResponse
 
 
 def _upsert(
@@ -79,3 +82,45 @@ def upsert_telemetry(
         inserted += int(_upsert(session, TelemetryObservationRecord, record_id, data))
     session.commit()
     return inserted, len(observations) - inserted
+
+
+def upsert_snapshot(session: Session, snapshot: RiskSnapshotResponse) -> None:
+    """Upsert one deterministic snapshot so repeated risk runs stay idempotent."""
+    by_unit_json = json.dumps(
+        {unit: summary.model_dump() for unit, summary in snapshot.by_unit.items()}
+    )
+    by_asset_json = json.dumps(
+        {asset_id: summary.model_dump() for asset_id, summary in snapshot.by_asset.items()}
+    )
+    lec_points_json = "[" + ",".join(point.model_dump_json() for point in snapshot.lec_points) + "]"
+    values: dict[str, object] = {
+        "created_at": snapshot.created_at,
+        "run_id": snapshot.run_id,
+        "org_ale_summary_json": snapshot.org_ale_summary.model_dump_json(),
+        "by_unit_json": by_unit_json,
+        "by_asset_json": by_asset_json,
+        "lec_points_json": lec_points_json,
+        "input_hash": snapshot.input_hash,
+        "n_trials": snapshot.n_trials,
+        "seed": snapshot.seed,
+    }
+    existing = session.get(RiskSnapshotRecord, snapshot.id)
+    if existing is None:
+        session.add(
+            RiskSnapshotRecord(
+                id=snapshot.id,
+                created_at=snapshot.created_at,
+                run_id=snapshot.run_id,
+                org_ale_summary_json=snapshot.org_ale_summary.model_dump_json(),
+                by_unit_json=by_unit_json,
+                by_asset_json=by_asset_json,
+                lec_points_json=lec_points_json,
+                input_hash=snapshot.input_hash,
+                n_trials=snapshot.n_trials,
+                seed=snapshot.seed,
+            )
+        )
+    else:
+        for key, value in values.items():
+            setattr(existing, key, value)
+    session.commit()

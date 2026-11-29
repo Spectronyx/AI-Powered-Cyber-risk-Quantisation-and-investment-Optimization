@@ -86,24 +86,90 @@ Task IDs are referenced by `context/state.jib` as `T3.xx`.
 
 ---
 
-# Sprint 4 (queued, not started) — FAIR Quantification Engine
+# Sprint 4 (closed) — FAIR Quantification Engine
 
-- [ ] **T4.01** `app/core/quant/loss_model.py` — vectorised per-event loss components from
+- [x] **T4.01** `app/core/quant/loss_model.py` — vectorised per-event loss components from
   `Priors` (PERT IR/recovery, per-record legal, lognormal reputation, Bernoulli regulatory),
   `per_event_loss_cap`; pure numpy, seeded generator, zero inline numeric assumptions.
-- [ ] **T4.02** `app/core/quant/scenario_sim.py` — per-scenario Poisson counts from EPSS/KEV
+- [x] **T4.02** `app/core/quant/scenario_sim.py` — per-scenario Poisson counts from EPSS/KEV
   hazard × TEF, CRN uniform vectors from `app.core.rng`, asset criticality multiplier.
-- [ ] **T4.03** `app/core/quant/aggregate.py` — `DistributionSummary`, LEC grid, VaR/TVaR,
+- [x] **T4.03** `app/core/quant/aggregate.py` — `DistributionSummary`, LEC grid, VaR/TVaR,
   by-unit/by-asset rollups, scenario contributions.
-- [ ] **T4.04** `app/core/quant/cache.py` — scenario sample cache keyed by `input_hash` +
+- [x] **T4.04** `app/core/quant/cache.py` — scenario sample cache keyed by `input_hash` +
   scenario instance id; deterministic invalidation.
-- [ ] **T4.05** `app/core/quant/engine.py` — orchestrate catalogs + findings + optional action
+- [x] **T4.05** `app/core/quant/engine.py` — orchestrate catalogs + findings + optional action
   portfolio; emit `RiskSnapshotResponse`-compatible payload with provenance.
-- [ ] **T4.06** `tests/core/test_phase4_quant.py` — ≥ 10 tests: determinism, CRN stability,
+- [x] **T4.06** `tests/core/test_phase4_quant.py` — ≥ 10 tests: determinism, CRN stability,
   distribution quantiles, LEC monotonicity, cap respected, no single-point money.
-- [ ] **T4.07** `app/api/risk.py` — `GET /api/risk/summary` returns distribution summaries +
+- [x] **T4.07** `app/api/risk.py` — `GET /api/risk/summary` returns distribution summaries +
   provenance; register in `app/main.py`.
-- [ ] **T4.08** `tests/api/test_phase4_risk_api.py` — response contract and provenance checks.
-- [ ] **T4.09** `scripts/demo.py` — headline comparison table with INR-formatted ranges;
+- [x] **T4.08** `tests/api/test_phase4_risk_api.py` — response contract and provenance checks.
+- [x] **T4.09** `scripts/demo.py` — headline comparison table with INR-formatted ranges;
   `make demo` works.
-- [ ] **T4.10** Final gate: pytest / ruff / mypy / demo, ADR-007, rewrite encoded context.
+- [x] **T4.10** Final gate: pytest / ruff / mypy / demo, ADR-007, rewrite encoded context.
+
+
+---
+
+# Sprint 5 (closed 2026-11-29) — Portfolio Optimisation
+
+- [x] **T5.01** `app/core/optimize/action_model.py` — build per-scenario action combinations,
+  applying PERT-mode effectiveness with posture modifiers and criticality-weighted asset scope;
+  declared finding removals are carried into the evaluation engine.
+- [x] **T5.02** `app/core/optimize/milp.py` — exact `scipy.optimize.milp` HiGHS formulation with
+  budget, dependency, exclusion and effort constraints; paper-style linear benefit surrogate
+  with a sourced pairwise-overlap penalty.
+- [x] **T5.03** `app/core/optimize/baselines.py` — severity-first, KEV-first, greedy ratio and
+  seeded random strategies with dependency-aware greedy repair.
+- [x] **T5.04** `app/core/optimize/frontier.py` — budget sweep + geometric knee detection.
+- [x] **T5.05** `app/core/optimize/brute_force.py` — exhaustive validation for at most 20 actions.
+- [x] **T5.06** `app/core/optimize/compare.py` — run all strategies and evaluate with CRN MC;
+  every monetary output is a `DistributionSummary`.
+- [x] **T5.07** `tests/core/test_phase5_optimize.py` — feasibility, optimality, baselines, CRN,
+  multiplicative effects, distribution-only money.
+- [x] **T5.08** `/api/optimize/{actions,recommendation,frontier,compare,evaluate}` + tests.
+- [x] **T5.09** Final gate: 80 tests green, `ruff`/`mypy` clean, seed/demo green, ADR-008, encoded
+  context handoff for Sprint 6.
+
+---
+
+# Sprint 6 (closed 2026-11-29) — What-if, Frameworks, NLQ, Dashboards & Continuous Runs
+
+Legend: `[x]` done (green tests). Task IDs are referenced by `context/state.jib` as `T6.xx`.
+
+- [x] **T6.01** Sprint 6 contracts: `app/schemas/whatif.py` (`WhatIfTransform`, request/response),
+  `framework.py` (framework maps + coverage statuses), `nlq.py` (audited query + tool calls),
+  `events.py` (SSE snapshot event), `assets.py` (inventory); exported from `app/schemas/__init__.py`.
+- [x] **T6.02** `app/core/scenarios/whatif.py` — pure copy-on-write transformations for
+  criticality, finding status, scenario TEF and action effectiveness; unknown-id and bound
+  validation; canonical transformed-input hash that invalidates baseline sample caches.
+- [x] **T6.03** `app/core/frameworks/mapper.py` — pure loader for `data/frameworks/*.json` with
+  deterministic digest; `covered`/`partial`/`gap` classification against a selected portfolio.
+- [x] **T6.04** Shared API layer: `app/api/analysis.py` (row→canonical inputs, quantification
+  runner, shared `ANALYSIS_CACHE`, defaults) and `app/api/scenario_service.py` (what-if service
+  used by both HTTP and NLQ). Snapshot persistence centralised in `app/ingest/persist.py`
+  (`upsert_snapshot`); `app/api/risk.py` now reuses it.
+- [x] **T6.05** `GET /api/scenarios/catalog` and `POST /api/scenarios/what-if` — paired
+  baseline/edited distributions on common random numbers plus a distribution-only residual
+  portfolio; rejects unknown identifiers with `422`.
+- [x] **T6.06** `GET /api/frameworks/maps` and `GET /api/frameworks/coverage`, plus
+  `GET /api/assets`; framework and asset responses carry provenance/warning; coverage emits
+  no monetary values.
+- [x] **T6.07** NLQ: `app/nlq/rules.py` (no-LLM intent parsing), `tools.py` (deterministic dispatch
+  for all nine intents with exact quotes), `agent.py` (tool-first answering, numeric-token
+  validation, optional Anthropic paraphrase that falls back when it invents numbers) and
+  `POST /api/nlq/query` with a full tool audit trail.
+- [x] **T6.08** Server-rendered Jinja2 + Plotly.js dashboards in `app/web/` — executive,
+  optimizer, scenarios, frameworks and assets — with a permanent assumption banner, range-only
+  INR cards and vanilla JS fetch/SSE; static assets mounted in `app/main.py`.
+- [x] **T6.09** Continuous runs: `app/scheduler.py` (one-shot + optional interval
+  re-quantification, disabled by default) and `app/api/events.py` (`EventHub` + SSE
+  `GET /api/events/risk`); new `enable_scheduler`, `sse_heartbeat_sec`, `llm_max_tokens` settings.
+- [x] **T6.10** `scripts/fetch_public_data.py` — optional official EPSS/KEV refresh into
+  `data/public` with `--dry-run`; shipped fixtures stay unchanged.
+- [x] **T6.11** Sprint 6 tests: `tests/core/test_phase6_{scenarios,frameworks,nlq}.py`,
+  `tests/api/test_phase6_api.py`, `tests/e2e/test_phase6_dashboards.py` — copy-on-write,
+  deterministic hashing, coverage semantics, numeric validation, SSE fan-out, one-shot scheduler
+  persistence, dashboards and provenance contracts.
+- [x] **T6.12** Final gate: 105 tests green, `ruff`/`mypy` clean, seed/demo green, ADR-009,
+  README/`.env.example` refresh and encoded Sprint-6-closed handoff.

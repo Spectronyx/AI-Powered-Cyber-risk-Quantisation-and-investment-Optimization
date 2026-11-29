@@ -55,3 +55,95 @@
   - Posture-to-effectiveness targets live in `data/priors.yaml:posture_effectiveness`; the weakest relevant observed factor scales each modelled control effect, bounded to [0,1].
   - Adapters never raise on a bad row: each returns `IngestionResult` with typed `RowError` entries; `POST /api/ingest/{source}` uploads are upserted idempotently.
 - **Consequences**: 42 tests green, `make lint` clean, `make seed` loads 200 assets / 6 scenarios / 7 actions / 1461 findings / 17 posture metrics / 6 telemetry observations with zero row errors. Sprint 4 can consume typed findings and catalogs directly.
+
+### ADR-007: Sprint 4 FAIR Quantification Core and Distribution-First Risk API
+- **Date**: 2026-11-29
+- **Context**: The paper specifies `EAL = LEF × LM` with low/most-likely/high ranges, but the
+  repository had no engine to convert typed findings and sourced priors into annual loss
+  distributions. Sprint 4 had to deliver that engine without coupling it to FastAPI or SQLite.
+- **Decision**:
+  - `app/core/quant/` is pure: `loss_model` samples IR, recovery, per-record legal,
+    lognormal reputation and Bernoulli regulatory components, applies the statutory cap and
+    then the per-event cap; `scenario_sim` converts EPSS/KEV/exposure into a hazard pressure
+    and samples Poisson event counts from PERT TEFs; `aggregate` produces distribution
+    summaries, LEC, VaR/TVaR and roll-ups; `engine` orchestrates all scenarios.
+  - Common Random Numbers are structural: one `SimulationDraws` bundle is generated from
+    derived seeds and reused for baseline and mitigated runs, so ΔEAL is not contaminated by
+    different random draws.
+  - The internet-facing uplift that was previously hardcoded in `hazard.py` is now a sourced
+    PERT in `data/priors.yaml` (`hazard_model.asset_internet_facing_uplift`); the legacy
+    default remains only when no configuration is passed.
+  - Company-level loss is simulated per scenario; business-unit and per-asset distributions
+    are deterministic exposure-weighted allocations that conserve the organisation total on
+    every trial. This is documented as an allocation, not an independent asset simulation.
+  - `GET /api/risk/summary` returns `RiskSnapshotResponse` (all money as
+    `DistributionSummary`) plus `input_provenance` and `assumption_warning`; snapshots are
+    upserted by deterministic id so repeat runs are idempotent.
+- **Consequences**: 62 tests green, `ruff`/`mypy` clean, `make demo` prints range-aware
+  before/after ALE with CRN. Sprint 5 can reuse `by_scenario` trial arrays for ΔEAL in the
+  MILP optimiser.
+
+### ADR-008: Sprint 5 Portfolio Optimisation with Penalised Overlap
+- **Date**: 2026-11-29
+- **Context**: The paper specifies `Maximize Σⱼ ΔEALⱼ xⱼ − λ·U(x)` under a budget constraint,
+  but catalog controls overlap (EDR and immutable backup both reduce ransomware loss) and the
+  repository had no optimiser, baselines or frontier. The optimiser must stay pure and may not
+  emit single-point rupee figures.
+- **Decision**:
+  - `app/core/optimize/` is pure. `action_model` reduces each catalog effect to
+    `effectiveness.mode × posture_modifier × criticality-weighted asset share`; declared
+    finding removals are passed to the quantifier as an updated finding set.
+  - Portfolio effects combine multiplicatively as retained loss factors in the Monte Carlo
+    engine. Common Random Numbers are shared by baseline and every candidate portfolio, so the
+    reported ΔEAL distribution is a paired comparison rather than two independent simulations.
+  - The MILP uses the paper's linear benefit surrogate minus `λ × U(x)`, where `U(x)` is the
+    sum of pairwise shared-benefit products. The penalty `λ` is a sourced PERT mode in
+    `data/priors.yaml` (`optimization.overlap_penalty_lambda`); overlap variables are continuous
+    and become exact for binary parent selections. Budget, effort, dependency and exclusion
+    constraints are hard constraints. This is deliberately a conservative surrogate, not a
+    claim that control benefits are empirically additive.
+  - Baselines (severity-first, KEV-first, greedy benefit/cost, seeded random), a budget sweep with
+    geometric knee detection, and exhaustive enumeration for at most 20 actions are evaluated
+    through the same CRN engine. Brute force validates the MILP surrogate, not the Monte Carlo
+    ordering.
+  - `/api/optimize/{actions,recommendation,frontier,compare,evaluate}` return cost, avoided-loss,
+    net-benefit and residual-ALE distributions only, plus `input_provenance` and
+    `assumption_warning`. No solver objective scalar is exposed as money.
+- **Consequences**: 80 tests green, `ruff`/`mypy` clean, seed/demo green. The MILP optimum matches
+  exhaustive search on the shipped seven-action catalog; a ₹1 Cr budget selects MFA plus managed
+  EDR in the synthetic demonstration. The optimiser ranks modelled decisions; it does not assert
+  measured return on security investment. Sprint 6 can build what-if, framework, NLQ and UI layers
+  on these distribution-bearing endpoints.
+
+### ADR-009: Copy-on-write what-if, audited NLQ and honest live dashboards
+- **Date**: 2026-11-29
+- **Context**: Sprint 6 needed interactive what-if analysis, framework coverage, a natural-language
+  question layer, dashboards and continuous re-quantification. The central risks were accidental
+  mutation of persisted inputs, stale Monte Carlo samples being reused after an input edit, an LLM
+  inventing rupee figures, and dashboards showing single-point money.
+- **Decision**:
+  - `app/core/scenarios/whatif.py` is pure and applies every edit to detached Pydantic copies.
+    The transformed state carries a canonical-JSON digest that includes the edited catalog, assets
+    and findings; this digest becomes the catalog `input_hash`, so the scenario sample cache key
+    changes and edited runs can never reuse baseline draws.
+  - `app/core/frameworks/mapper.py` is pure and validates every `data/frameworks/*.json` map against
+    the remediation catalog. A control is `covered` only when all mapped actions are selected,
+    `partial` when some are and `gap` when none are; coverage output is count/ID based and carries
+    no monetary values.
+  - The NLQ layer is rules-first. `rules.py` extracts only explicitly stated intents and parameters;
+    `tools.py` calls the same engines as the HTTP APIs and returns exact `quotes`; `agent.py`
+    validates every numeric token of the answer against those quotes. The optional Anthropic call
+    may only paraphrase quotes and is discarded if it introduces an unquoted number. All invocations
+    are recorded as `tool_calls`/`tool_results` in the response.
+  - `app/web/` dashboards are server-rendered Jinja2 + Plotly.js (CDN) with vanilla JS; every rupee
+    value is rendered as a `mean/p10/p50/p90/p95/p99` card under a permanent assumption banner.
+  - `app/scheduler.py` runs one-shot or interval re-quantification but is disabled unless
+    `ENABLE_SCHEDULER=true`; `app/api/events.py` fans snapshots out over SSE via a loop-bound
+    `EventHub`. Snapshot writes go through the shared `upsert_snapshot` helper for idempotency.
+  - `scripts/fetch_public_data.py` writes refreshed EPSS/KEV feeds to `data/public`, never over the
+    shipped fixtures, so offline determinism is preserved.
+- **Consequences**: 105 tests green, `ruff`/`mypy` clean, seed/demo green. What-if comparisons are
+  paired on common random numbers and provenance-tagged; framework gaps are auditable to control
+  IDs; the LLM cannot originate a monetary figure; dashboards never present a bare point estimate.
+  The system is feature-complete against `AGENTS.md`; live refresh is opt-in to keep tests and the
+  default demo deterministic.

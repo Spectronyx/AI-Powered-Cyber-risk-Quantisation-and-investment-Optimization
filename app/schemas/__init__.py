@@ -2,6 +2,7 @@
 
 from app.schemas.action import RemediationAction, ScenarioEffect
 from app.schemas.asset import AssetCreate, AssetResponse
+from app.schemas.assets import AssetInventoryResponse
 from app.schemas.common import (
     DEFAULT_ASSUMPTION_WARNING,
     ActionKind,
@@ -20,16 +21,40 @@ from app.schemas.common import (
     ScenarioMode,
     ThreatType,
 )
+from app.schemas.events import RiskUpdateEvent
 from app.schemas.finding import (
     FindingCreate,
     FindingResponse,
     PostureMetricCreate,
     PostureMetricResponse,
 )
+from app.schemas.framework import (
+    FrameworkCatalogResponse,
+    FrameworkControl,
+    FrameworkControlCoverage,
+    FrameworkControlStatus,
+    FrameworkCoverage,
+    FrameworkCoverageResponse,
+    FrameworkMap,
+)
+from app.schemas.nlq import NLQRequest, NLQResponse, NLQToolCall
+from app.schemas.optimize import (
+    ActionEffectSummary,
+    ActionOption,
+    ActionsResponse,
+    CompareResponse,
+    ExplicitEvaluationResponse,
+    FrontierPointResponse,
+    FrontierResponse,
+    PortfolioEvaluationRequest,
+    PortfolioResponse,
+    RecommendationResponse,
+)
 from app.schemas.priors import (
     CriticalityMultiplier,
     HazardModel,
     LossMagnitudes,
+    OptimizationSettings,
     PerRecordCost,
     Priors,
     RegulatoryLoss,
@@ -38,42 +63,75 @@ from app.schemas.priors import (
 )
 from app.schemas.scenario import LossComponentName, ThreatScenario
 from app.schemas.snapshot import LossExceedancePoint, RiskSnapshotResponse
+from app.schemas.whatif import (
+    ScenarioCatalogResponse,
+    WhatIfRequest,
+    WhatIfResponse,
+    WhatIfTransform,
+)
 
 __all__ = [
     "DEFAULT_ASSUMPTION_WARNING",
+    "ActionEffectSummary",
     "ActionKind",
+    "ActionOption",
+    "ActionsResponse",
     "AssetCreate",
+    "AssetInventoryResponse",
     "AssetResponse",
     "AssetType",
+    "CompareResponse",
     "Confidence",
     "CriticalityMultiplier",
     "DistributionSummary",
     "Effectiveness",
+    "ExplicitEvaluationResponse",
     "Exposure",
     "FindingCreate",
     "FindingResponse",
     "FindingStatus",
     "FindingType",
+    "FrameworkCatalogResponse",
+    "FrameworkControl",
+    "FrameworkControlCoverage",
+    "FrameworkControlStatus",
+    "FrameworkCoverage",
+    "FrameworkCoverageResponse",
+    "FrameworkMap",
+    "FrontierPointResponse",
+    "FrontierResponse",
     "HazardModel",
     "InputProvenance",
     "LossComponentName",
     "LossExceedancePoint",
     "LossMagnitudes",
+    "NLQRequest",
+    "NLQResponse",
+    "NLQToolCall",
+    "OptimizationSettings",
     "PERTBounds",
     "PERTParams",
     "PerRecordCost",
+    "PortfolioEvaluationRequest",
+    "PortfolioResponse",
     "PostureMetricCreate",
     "PostureMetricName",
     "PostureMetricResponse",
     "Priors",
     "ProvenanceMixin",
     "RegulatoryLoss",
+    "RecommendationResponse",
     "RemediationAction",
     "ReputationLoss",
     "RiskSnapshotResponse",
+    "RiskUpdateEvent",
+    "ScenarioCatalogResponse",
     "ScenarioEffect",
     "ScenarioMode",
     "SimulationParams",
     "ThreatScenario",
     "ThreatType",
+    "WhatIfRequest",
+    "WhatIfResponse",
+    "WhatIfTransform",
 ]

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <h1>Executive risk view</h1>
+  <p>Annualised loss in INR from the FAIR Monte Carlo engine. Every figure is a range.</p>
+</section>
+
+<section class="panel">
+  <h2>Organisation annual loss</h2>
+  <div id="executive-summary" class="cards"><span class="muted">Loading distributions…</span></div>
+</section>
+
+<section class="grid">
+  <div class="panel">
+    <h2>Loss exceedance curve</h2>
+    <div id="lec-chart" class="chart"><span class="muted">Loading chart…</span></div>
+  </div>
+  <div class="panel">
+    <h2>Mean loss by business unit</h2>
+    <div id="unit-chart" class="chart"><span class="muted">Loading chart…</span></div>
+  </div>
+</section>
+
+<section class="panel live-panel">
+  <h2>Live updates</h2>
+  <p id="live-status">Connecting to snapshot stream…</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", renderExecutive);
+</script>
+{% endblock %}

@@ -20,6 +20,20 @@ def annualise_epss(p30: float) -> float:
     return float(1.0 - (1.0 - p_clipped) ** exponent)
 
 
+def cvss_imputation_bucket(cvss: float | None) -> str:
+    """Return the sourced CVSS band name used by ``cvss_to_epss_imputation``."""
+    if cvss is None or np.isnan(cvss):
+        return "none_low"
+    score = float(cvss)
+    if score < 4.0:
+        return "none_low"
+    if score < 7.0:
+        return "medium"
+    if score < 9.0:
+        return "high"
+    return "critical"
+
+
 def impute_epss_from_cvss(
     cvss: float | None,
     cfg: dict[str, Any] | None = None,
@@ -29,18 +43,19 @@ def impute_epss_from_cvss(
     Returns:
         (p30_imputed, epss_imputed)
     """
-    if cvss is None or np.isnan(cvss):
-        # Default fallback to low/medium baseline
-        return 0.005, True
-
-    score = float(cvss)
-    if score < 4.0:
-        return 0.001, True
-    if score < 7.0:
-        return 0.005, True
-    if score < 9.0:
-        return 0.030, True
-    return 0.120, True
+    bucket = cvss_imputation_bucket(cvss)
+    default_by_bucket = {
+        "none_low": (0.001 if cvss is not None else 0.005),
+        "medium": 0.005,
+        "high": 0.030,
+        "critical": 0.120,
+    }
+    if cfg:
+        bands = cfg.get("hazard_model", {}).get("cvss_to_epss_imputation", {})
+        custom = bands.get(bucket)
+        if custom:
+            return float(custom.get("mode", default_by_bucket[bucket])), True
+    return float(default_by_bucket[bucket]), True
 
 
 def adjusted_probability(
@@ -60,6 +75,7 @@ def adjusted_probability(
         5. Clip to [0, 0.999]
     """
     kev_floor = 0.25
+    internet_uplift = 1.5
     exposure_factors: dict[str, float] = {
         "internet": 1.0,
         "internal": 0.35,
@@ -68,11 +84,14 @@ def adjusted_probability(
 
     if cfg:
         hazard_cfg = cfg.get("hazard_model", {})
-        kev_floor = float(hazard_cfg.get("kev_floor", {}).get("mode", 0.25))
+        kev_floor = float(hazard_cfg.get("kev_floor", {}).get("mode", kev_floor))
+        uplift = hazard_cfg.get("asset_internet_facing_uplift")
+        if uplift:
+            internet_uplift = float(uplift.get("mode", internet_uplift))
         custom_exp = hazard_cfg.get("exposure_factors", {})
         if custom_exp:
             exposure_factors = {
-                k: float(v.get("mode", exposure_factors.get(k, 0.35)))
+                str(k): float(v.get("mode", exposure_factors.get(str(k), 0.35)))
                 for k, v in custom_exp.items()
             }
 
@@ -93,7 +112,7 @@ def adjusted_probability(
     # If asset itself is internet-facing and exposure is marked internal,
     # the attack surface has higher potential reachable path
     if asset_internet_facing and exp_key != "internet":
-        factor = min(1.0, factor * 1.5)
+        factor = min(1.0, factor * internet_uplift)
 
     adj_odds = odds * factor
     adj_p = adj_odds / (1.0 + adj_odds)

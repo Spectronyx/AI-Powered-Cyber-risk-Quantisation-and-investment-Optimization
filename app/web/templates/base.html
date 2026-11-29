@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title | default("RiskOpt") }}</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/dashboards/executive">RiskOpt</a>
+    <span class="tagline">Continuous cyber risk quantification &amp; budget optimisation</span>
+  </header>
+
+  {% if show_banner %}
+  <div class="assumption-banner" role="note">
+    Inputs are modelled assumptions. The decision logic is what is being demonstrated.
+  </div>
+  {% endif %}
+
+  <nav class="nav" aria-label="Dashboards">
+    <a href="/dashboards/executive" {% if page == 'executive' %}class="active"{% endif %}>Executive</a>
+    <a href="/dashboards/optimizer" {% if page == 'optimizer' %}class="active"{% endif %}>Optimizer</a>
+    <a href="/dashboards/scenarios" {% if page == 'scenarios' %}class="active"{% endif %}>Scenarios</a>
+    <a href="/dashboards/frameworks" {% if page == 'frameworks' %}class="active"{% endif %}>Frameworks</a>
+    <a href="/dashboards/assets" {% if page == 'assets' %}class="active"{% endif %}>Assets</a>
+    <a href="/docs">API</a>
+  </nav>
+
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>All rupee values are distributions with mean, p10, p50, p90, p95 and p99.</span>
+    <span>Seed {{ seed }} · {{ n_trials }} trials</span>
+  </footer>
+
+  <script>
+    window.RISKOPT = {{ {"seed": seed, "n_trials": n_trials} | tojson }};
+  </script>
+  <script src="/static/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -89,3 +89,41 @@ Sprint 3 closed with 42 tests green, `ruff`/`mypy` clean and `make seed` verifie
 Sprint 4 micro-tasks are queued at the bottom of `tasks.md`; the encoded handoff state is in
 `context/state.jib`. Next dependency chain:
 `loss_model → scenario_sim → aggregate → engine/cache → risk API → demo`.
+
+## 10. Sprint 4 close / handoff (2026-11-29)
+
+Sprint 4 closed with 62 tests green, `ruff`/`mypy` clean, and `make demo` producing
+CRN-based baseline vs. single-control ALE ranges. The pure quant core now exposes
+`by_scenario` trial arrays so Sprint 5 can compute ΔEAL per action portfolio without
+re-running the same random draws. Next dependency chain:
+`action_model → milp → baselines → frontier → brute_force → compare → optimize API`.
+Encoded handoff: `context/state.jib` (`S5-KICK`).
+
+## 11. Sprint 5 close / handoff (2026-11-29)
+
+Sprint 5 closed with 80 tests green, `ruff`/`mypy` clean, `make seed` and `make demo` green.
+The pure optimisation core converts PERT-mode control effectiveness, observed posture and
+criticality-weighted asset scope into per-scenario fractional loss reductions. HiGHS solves the
+budget/effort/dependency/exclusion MILP with a sourced overlap penalty; five baselines, a budget
+frontier with knee detection, and exhaustive validation provide comparison points. Every
+strategy is re-evaluated through the FAIR engine with the same baseline CRN draws, and all money
+leaves the core as `DistributionSummary`. The five `/api/optimize` endpoints carry provenance
+and the mandatory assumption warning. Next dependency chain:
+`what-if → framework mapper → NLQ tools/agent → Jinja2 + Plotly dashboards → scheduler`.
+Encoded handoff: `context/state.jib` (`S6-KICK`).
+
+## 12. Sprint 6 close / handoff (2026-11-29)
+
+Sprint 6 closed with 105 tests green, `ruff`/`mypy` clean, `make seed` and `make demo` green.
+The what-if engine applies criticality, finding-status, TEF and action-effectiveness edits to
+detached Pydantic copies and fingerprints the transformed inputs so baseline Monte Carlo samples
+can never be silently reused. Framework maps under `data/frameworks/` are validated and scored
+`covered`/`partial`/`gap` against a selected portfolio without emitting money. The NLQ layer is
+rules-first, dispatches nine deterministic tools, and allows an optional LLM only to paraphrase
+exact quoted tool output — every numeric token in an answer must appear in the tool quotes or the
+deterministic answer is substituted. Five server-rendered Jinja2 + Plotly dashboards show only
+distribution summaries under a permanent assumption banner. Continuous re-quantification is
+available via a disabled-by-default scheduler and an SSE stream of snapshot events. All money
+continues to leave the system as `DistributionSummary` with provenance and warning. No further
+sprint is currently scoped; the prototype is feature-complete against `AGENTS.md`.
+Encoded handoff: `context/state.jib` (`S6-CLOSED`).

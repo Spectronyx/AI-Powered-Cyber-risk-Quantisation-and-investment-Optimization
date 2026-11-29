@@ -27,6 +27,7 @@ class SimulationParams(BaseModel):
 class HazardModel(BaseModel):
     kev_floor: PERTParams
     exposure_factors: dict[Exposure, PERTParams]
+    asset_internet_facing_uplift: PERTParams
     cvss_to_epss_imputation: dict[str, PERTParams]
 
 
@@ -87,10 +88,17 @@ class LossMagnitudes(BaseModel):
     per_event_loss_cap: float = Field(gt=0.0)
 
 
+class OptimizationSettings(BaseModel):
+    """Modelling choices that govern the portfolio optimiser."""
+
+    overlap_penalty_lambda: PERTParams
+
+
 class Priors(BaseModel):
     hazard_model: HazardModel
     criticality_multipliers: dict[str, CriticalityMultiplier]
     simulation: SimulationParams
     threat_event_frequencies: dict[ThreatType, PERTParams]
     loss_magnitudes: LossMagnitudes
+    optimization: OptimizationSettings
     posture_effectiveness: dict[PostureMetricName, PERTParams]

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <h1>What-if scenarios</h1>
+  <p>Edits are applied to a copy of the model state and compared on common random numbers.</p>
+</section>
+
+<section class="panel">
+  <form id="whatif-form" class="form-grid">
+    <label>Asset id (e.g. ast-0001)<input id="asset-id" type="text"></label>
+    <label>Criticality delta (-4..4)<input id="criticality-delta" type="number" min="-4" max="4" value="1"></label>
+    <label>Finding id (e.g. fnd-00002)<input id="finding-id" type="text"></label>
+    <label>Finding status
+      <select id="finding-status">
+        <option value="">unchanged</option>
+        <option value="remediated">remediated</option>
+        <option value="accepted">accepted</option>
+        <option value="open">open</option>
+      </select>
+    </label>
+    <label>Scenario id (e.g. scen_ransomware)<input id="scenario-id" type="text"></label>
+    <label>TEF multiplier<input id="tef-multiplier" type="number" min="0.01" max="10" step="0.1" value="2"></label>
+    <label>Budget (INR)<input id="budget" type="number" min="0" step="100000" value="10000000"></label>
+    <button type="submit">Run scenario</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>Baseline</h2>
+  <div id="baseline-summary" class="cards"><span class="muted">Run a scenario to see distributions.</span></div>
+  <h2>Edited inputs</h2>
+  <div id="scenario-summary" class="cards"></div>
+  <h2>Paired delta</h2>
+  <div id="delta-summary" class="cards"></div>
+  <p id="whatif-actions" class="muted"></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("whatif-form").addEventListener("submit", runWhatIf);
+  });
+</script>
+{% endblock %}

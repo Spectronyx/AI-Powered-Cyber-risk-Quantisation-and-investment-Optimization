@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <h1>Budget optimiser</h1>
+  <p>HiGHS solves the constrained portfolio; Monte Carlo reports the residual range.</p>
+</section>
+
+<section class="panel">
+  <label for="budget">Budget (INR)</label>
+  <input id="budget" type="number" min="0" step="100000" value="10000000">
+  <button id="rerun" type="button">Re-run recommendation</button>
+</section>
+
+<section class="panel">
+  <h2>Recommended portfolio</h2>
+  <p id="selected-actions" class="muted">Loading actions…</p>
+  <div id="optimizer-summary" class="cards"></div>
+</section>
+
+<section class="panel">
+  <h2>Budget frontier</h2>
+  <div id="frontier-chart" class="chart"><span class="muted">Loading chart…</span></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    renderOptimizer();
+    document.getElementById("rerun").addEventListener("click", renderOptimizer);
+  });
+</script>
+{% endblock %}

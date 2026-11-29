@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-head">
+  <h1>Asset inventory</h1>
+  <p>{{ total_assets }} canonical assets across {{ business_units | length }} business units.</p>
+</section>
+
+<section class="panel">
+  <table class="asset-table">
+    <thead>
+      <tr><th>Id</th><th>Name</th><th>Type</th><th>Business unit</th><th>Criticality</th><th>Internet</th></tr>
+    </thead>
+    <tbody>
+      {% for asset in assets %}
+      <tr>
+        <td><code>{{ asset.id }}</code></td>
+        <td>{{ asset.name }}</td>
+        <td>{{ asset.type }}</td>
+        <td>{{ asset.business_unit }}</td>
+        <td>{{ asset.criticality }}</td>
+        <td>{{ "yes" if asset.internet_facing else "no" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
