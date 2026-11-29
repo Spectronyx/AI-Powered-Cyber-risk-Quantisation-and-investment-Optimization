@@ -94,6 +94,8 @@ flowchart TD
 ```
 
 All nodes are implemented. See [`plan.md`](plan.md) and [`tasks.md`](tasks.md) for the exact scope.
+New to the codebase? Start with the [`CODEBASE_GUIDE.md`](docs/CODEBASE_GUIDE.md) — a layer-by-layer
+decomposition and an eight-pass reading plan.
 
 ---
 
@@ -212,6 +214,7 @@ data/
   public/            optional live EPSS/KEV refresh (not committed)
 context/           compact encoded session state + dictionary
 docs/decisions.md   architectural decision records (ADR-001…009)
+docs/CODEBASE_GUIDE.md  decomposition + eight-pass reading plan
 scripts/seed_db.py  idempotent database seeding
 scripts/demo.py     CRN baseline vs. one control
 scripts/fetch_public_data.py  optional public feed refresh
