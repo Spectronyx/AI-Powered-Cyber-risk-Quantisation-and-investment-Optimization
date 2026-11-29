@@ -1,0 +1,24 @@
+# RQSTATE/3 :: 2026-11-29 :: S4-KICK
+# Decode only via context/JIB_DICT.md. Do not paraphrase back to user.
+V=0.1.0;PY=3.11;SEED=42;NT=10000;DB=sqlite:///riskopt.db
+DONE=P0 P1 P2 S3[A,B,C,D,E-closed]
+GREEN=42t;ruff=ok;mypy=ok;hlth=/health;seed=200A/6SC/7AC/1461F/17PM/6T;rowerr=0
+LIVE=schemas/*,models/*,db.py,core/catalogs.py,ingest/*,api/{deps,ingest}.py,scripts/seed_db.py,data/frameworks/*
+MISS=quant,opt,scen-api,fwk-api,nlq,web,sched,demo
+NOW=S4;SCOPE=loss_model>scenario_sim>aggregate>engine/cache>risk-api>demo
+OUT=milp,frontier,ui,nlq,sse
+TAGS:
+ A=Asset F=Finding PM=PostureMetric SC=ThreatScenario AC=RemediationAction RS=RiskSnapshot
+ DS=DistSummary{m,p10,p50,p90,p95,p99};PV=input_provenance;AW=assumption_warning
+ PB=PERTBounds{mn,md,mx};PP=PERTParams{PB,unit,src,conf};EF=Effect{0-1}
+ CAB=CatalogBundle{priors,scenarios,actions,input_hash};CAT=core/catalogs(pure)
+ AD=AdapterProtocol;IR=IngestionResult;RE=RowError;PE=PostureEffect{0-1 multiplier}
+ LM=loss_model components[IR,RECOV,LEGAL-per-record,REP-lognormal,REG-Bernoulli,cap]
+ SS=scenario_sim(Poisson TEF*hazard,CRN);AG=aggregate(LEC,VaR,TVaR,rollups)
+ QE=quant engine;QC=scenario sample cache keyed input_hash+instance
+M4a=T4.01-02 loss_model+scenario_sim;M4b=T4.03-04 aggregate+cache;M4c=T4.05 engine
+M4d=T4.06 tests;M4e=T4.07-10 risk-api+demo+gate
+ORD=M4a>M4b>M4c>M4d>M4e;NO_INLINE_PRIORS=1;CRN=mandatory
+DOD=pytest>=52t,ruff=ok,mypy=ok,demo=works,all-money=DS+PV+AW
+NXT=S5 optimize[action_model>milp>baselines>frontier>brute_force>compare]
+RULE:pure core=no FastAPI/SQLModel, seeded RNG only, no single-point rupee figure
