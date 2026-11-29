@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this prototype in your work, please cite it as below."
+title: "RiskOpt: Continuous Cyber Risk Quantification and Budget Optimisation"
+abstract: >-
+  A Python 3.11 / FastAPI prototype combining FAIR-style Monte Carlo loss
+  simulation, EPSS/KEV empirical hazard calibration, and exact MILP budget
+  optimisation for cyber security investment decisions in Indian Rupees.
+version: 0.1.0
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/Spectronyx/AI-Powered-Cyber-risk-Quantisation-and-investment-Optimization"
+keywords:
+  - cyber risk quantification
+  - FAIR model
+  - Monte Carlo simulation
+  - EPSS
+  - CISA KEV
+  - mixed integer linear programming
+  - HiGHS
+  - budget optimisation
+authors:
+  - name: "Spectronyx"

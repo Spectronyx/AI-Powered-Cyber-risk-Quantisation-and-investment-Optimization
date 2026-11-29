@@ -1,125 +1,216 @@
-# Continuous Cyber Risk Quantification and Budget Optimisation (SIH26105)
+<p align="center">
+  <img src="assets/banner.svg" alt="RiskOpt — Continuous Cyber Risk Quantification & Budget Optimisation" width="900">
+</p>
 
-A production-quality quantitative cyber risk platform built in **Python 3.11 + FastAPI**. Combines Open FAIR-style Monte Carlo loss simulation, EPSS/KEV empirical hazard modeling, and Mixed-Integer Linear Programming (MILP) using HiGHS (`scipy.optimize.milp`) to find mathematically optimal cyber security investment allocations under strict budgetary and operational constraints.
+<h1 align="center">RiskOpt</h1>
 
----
+<p align="center">
+  <a href="https://github.com/Spectronyx/AI-Powered-Cyber-risk-Quantisation-and-investment-Optimization/actions/workflows/ci.yml"><img src="https://github.com/Spectronyx/AI-Powered-Cyber-risk-Quantisation-and-investment-Optimization/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/python-3.11-blue.svg" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/FastAPI-0.110%2B-009688.svg" alt="FastAPI">
+  <img src="https://img.shields.io/badge/tests-42%20passing-brightgreen.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License">
+  <img src="https://img.shields.io/badge/SIH26105-prototype-7c3aed.svg" alt="SIH26105">
+</p>
 
-## Current implementation status (2026-11-29)
+<p align="center"><em>Quantify cyber risk in rupees. Decide what to fund next.</em></p>
 
-> **Development history:** An initial iteration of this project was started in September 2026
-> but had to be discarded following an emergency. The present codebase is the rebuilt version,
-> written during November 2026. The Git history below reflects that current implementation.
-
-The capabilities below describe the **target** system. What is actually built today:
-
-- **Done:** Sprint 0–3 — config/health, priors/distributions/RNG/hazard/money, synthetic org
-  generator and fixtures, typed Pydantic schemas, SQLModel tables + `app/db.py`, pure catalog
-  loader, five ingestion adapters with EPSS/KEV enrichment, posture-based effectiveness mapping,
-  idempotent `make seed`, and `POST /api/ingest/{source}`.
-- **Verified:** 42 tests passing; `ruff` and `mypy` clean; seeding loads 200 assets, 6 scenarios,
-  7 actions, 1461 findings, 17 posture metrics and 6 telemetry observations with zero row errors.
-- **Not built yet:** FAIR Monte Carlo quant engine, MILP optimizer, what-if/framework APIs,
-  NLQ layer, dashboards and scheduler. See `plan.md` and `tasks.md` for the active sprint.
+> **Inputs are modelled assumptions. The decision logic is what is being demonstrated.**
 
 ---
 
-## Key Capabilities
+## The idea
 
-1. **Deterministic FAIR-Style Monte Carlo Risk Quantification:**
-   - Loss Exceedance Curves (LEC), VaR, TVaR (Conditional VaR), and Annualized Loss Expectancy (ALE) distributions.
-   - Vectorized Monte Carlo over 10,000+ trials in seconds using Common Random Numbers (CRN).
-   - Zero single-point rupee estimates: all monetary figures reported as full distribution summaries (`mean, p10, p50, p90, p95, p99`) in Indian Rupees (INR) with crore/lakh rendering (`₹Cr`, `₹L`).
+Security budgets are usually argued with severity scores and gut feel. RiskOpt turns that
+argument into a **distribution of annual loss in Indian Rupees**, then solves for the set of
+security actions that reduces it most under a real budget.
 
-2. **Exact MILP Budget Optimization (HiGHS):**
-   - Solves the non-additive portfolio selection problem where actions share overlap and non-linear multiplicative mitigations.
-   - Evaluates optimal portfolios against benchmark baselines: Severity-First (CVSS), KEV-First (CISA Known Exploited Vulnerabilities), Greedy Marginal ROI, and Feasible Random Portfolios.
-   - Efficient frontier generation with automated knee detection (Kneedle / maximum chord distance).
+The design combines:
 
-3. **Multi-Source Ingestion & Enrichment:**
-   - Documented CSV/JSON adapters for Vulnerability Scanners, SIEM event feeds, IAM, EDR, and CSPM posture metrics.
-   - Offline & online EPSS (FIRST.org) and CISA KEV data enrichment.
-   - Bayesian Gamma-Poisson calibration from observed security telemetry to scale Threat Event Frequencies (TEF).
+- **FAIR-style Monte Carlo** — annualised loss distributions, not point estimates
+- **EPSS / CISA KEV hazard calibration** — vulnerability data becomes event frequency
+- **Mixed-Integer Linear Programming (HiGHS)** — exact portfolio selection under constraints
+- **Distribution-first reporting** — every money figure carries
+  `mean, p10, p50, p90, p95, p99` plus provenance
 
-4. **Continuous Operation & Real-Time Monitoring:**
-   - Incremental re-quantification triggered on ingest or data shift using scenario sample vector caching.
-   - Server-Sent Events (SSE) live risk stream.
-   - Interactive Jinja2 + Plotly.js executive, optimizer, what-if scenario simulation, compliance framework, and asset drill-down dashboards.
-
-5. **Compliance Framework Gap Ranking:**
-   - Pre-mapped coverage against NIST CSF 2.0, ISO/IEC 27001:2022 Annex A, CIS Controls v8, CERT-In Directions (April 2022), and DPDP Act 2023 security safeguards.
-   - Prioritizes compliance gaps by their quantified cyber risk reduction in INR.
+> **Development history.** An earlier September 2026 iteration was discarded after an emergency.
+> This repository contains the rebuilt November 2026 implementation; the Git history reflects it.
 
 ---
 
-## Architecture Overview
+## What works today
+
+| Capability | Status | Notes |
+| :--- | :---: | :--- |
+| Sourced priors, PERT/lognormal distributions, seeded RNG | ✅ | `app/core/` — pure Python, no web imports |
+| EPSS→hazard, KEV floor, CVSS imputation, INR formatting | ✅ | `₹4.82 Cr`, `₹37.5 L` |
+| Synthetic organisation + 8 realistic telemetry fixtures | ✅ | 200 assets, 1,461 findings |
+| Typed Pydantic v2 contracts and SQLite/SQLModel storage | ✅ | idempotent upserts |
+| Five ingestion adapters with row-level error collection | ✅ | scanner, SIEM, IAM, EDR, CSPM |
+| Offline EPSS + KEV enrichment, posture→effectiveness | ✅ | thresholds live in `data/priors.yaml` |
+| `POST /api/ingest/{source}` and `GET /health` | ✅ | OpenAPI at `/docs` |
+| FAIR quant engine (LEC, VaR, TVaR, CRN, cache) | 🚧 | Sprint 4 |
+| MILP optimiser, baselines, efficient frontier | 🚧 | Sprint 5 |
+| What-if, framework gaps, NLQ, Plotly dashboards | 🚧 | Sprint 6 |
+
+**Verified build:** `42 passed` · `ruff` clean · `mypy` clean · `make seed` green with 0 row errors.
+
+---
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Ingestion & Enrichment
-        Scanner[Vulnerability Scanners] --> Ingest[Adapters & Normalization]
-        SIEM[SIEM Event Feeds] --> Ingest
-        Posture[IAM / EDR / CSPM] --> Ingest
-        EPSS_KEV[EPSS & CISA KEV Data] --> Ingest
-    end
+    Scanner[Vulnerability Scanners] --> Ingest[Ingestion Adapters]
+    SIEM[SIEM Events] --> Ingest
+    IAM[IAM / EDR / CSPM] --> Ingest
+    EPSS[EPSS + CISA KEV] --> Enrich[Offline Enrichment]
+    Ingest --> Normalise[Canonical Findings & Metrics]
+    Enrich --> Normalise
+    Normalise --> DB[(SQLite riskopt.db)]
+    Priors[(data/priors.yaml)] --> Catalogs[Pure Catalog Loader]
+    Catalogs --> Quant[FAIR Monte Carlo]
+    Normalise --> Quant
+    Quant --> Aggregate[LEC · VaR · TVaR]
+    Aggregate --> MILP[HiGHS MILP Optimiser]
+    MILP --> Frontier[Budget Frontier]
+    Aggregate --> API[FastAPI]
+    Frontier --> API
+    API --> UI[Jinja2 + Plotly Dashboards]
+    API --> NLQ[Audited NLQ Layer]
 
-    subgraph Core Engines [app/core/ - Pure Logic]
-        Ingest --> Hazard[EPSS-Hazard Calibration]
-        Ingest --> PostureCal[Control Effectiveness]
-        Hazard --> QuantEngine[FAIR Monte Carlo Engine]
-        PostureCal --> QuantEngine
-        Priors[(data/priors.yaml)] --> QuantEngine
-        QuantEngine --> Aggregate[Loss Exceedance & VaR Rollups]
-        Aggregate --> MILP[Exact MILP Optimizer HiGHS]
-        MILP --> Frontier[Budget Frontier & Knee Detection]
-        QuantEngine --> WhatIf[What-If Scenario Simulation]
-    end
-
-    subgraph Service & UI
-        QuantEngine --> DB[(SQLite riskopt.db)]
-        Scheduler[Continuous APScheduler] --> QuantEngine
-        Aggregate --> API[FastAPI Endpoints]
-        MILP --> API
-        API --> Dashboard[Executive & Optimizer Dashboards Plotly.js]
-        API --> NLQ[Audited Natural-Language Query Layer]
-    end
+    classDef future fill:#eef3f8,stroke:#8fa6bd,stroke-dasharray:5 4,color:#5d7186;
+    class Quant,Aggregate,MILP,Frontier,UI,NLQ future;
 ```
+
+Solid nodes are implemented today; dashed nodes are the next sprints. See
+[`plan.md`](plan.md) and [`tasks.md`](tasks.md) for the exact scope.
 
 ---
 
 ## Quickstart
 
 ```bash
-# 1. Install dependencies into virtualenv
+# 1. Install (uses uv)
 make install
 
-# 2. Run test suite
+# 2. Verify
 make test
+make lint
 
-# 3. Seed synthetic organization data
+# 3. Load synthetic assets + all five telemetry feeds into riskopt.db
 make seed
 
-# 4. Start the server
+# 4. Start the API
 make run
-# Dashboard: http://localhost:8000/dashboard
-# OpenAPI Docs: http://localhost:8000/docs
+```
 
-# 5. Run headline demonstration
-make demo
+Then:
+
+- Open **<http://localhost:8000/docs>** for the interactive API
+- Check **<http://localhost:8000/health>** for seed and trial settings
+- Ingest a fixture:
+
+```bash
+curl -F "file=@data/fixtures/sample_scanner.csv" \
+  http://localhost:8000/api/ingest/scanner
+```
+
+### Seeded dataset
+
+| Record | Count |
+| :--- | ---: |
+| Assets | 200 |
+| Threat scenarios | 6 |
+| Remediation actions | 7 |
+| Normalised findings | 1,461 |
+| Posture metrics | 17 |
+| Telemetry observations | 6 |
+
+---
+
+## API surface
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Status, seed, Monte Carlo trial count |
+| `POST` | `/api/ingest/scanner` | Vulnerability CSV → canonical findings |
+| `POST` | `/api/ingest/siem` | Event JSON → telemetry observations |
+| `POST` | `/api/ingest/iam` | IAM JSON → posture metrics |
+| `POST` | `/api/ingest/edr` | EDR JSON → posture metrics |
+| `POST` | `/api/ingest/cspm` | CSPM JSON → posture metrics |
+
+Rejected rows never abort a batch — each response includes a `errors[]` list with row index
+and reason. Ingest responses also carry `input_provenance: "ingested"` and an
+`assumption_warning`.
+
+---
+
+## Design rules we do not break
+
+1. **No single-point rupee figures.** Money is always a `DistributionSummary`:
+   `mean, p10, p50, p90, p95, p99`.
+2. **Every number has a source.** Priors and posture targets live in `data/priors.yaml` with
+   `source`, `confidence` (`low|med|high`) and `min/mode/max`.
+3. **Determinism.** One seeded `numpy.random.Generator` factory, with Common Random Numbers
+   for before/after comparisons.
+4. **Pure cores.** Quantification and optimisation modules never import FastAPI or the database.
+5. **Honest inputs.** Every monetary response includes provenance and an assumption warning.
+
+---
+
+## Repository map
+
+```text
+app/
+  core/          pure statistics, catalogs, quant + optimiser cores
+  schemas/       Pydantic v2 domain contracts
+  models/        SQLModel tables
+  ingest/        adapters, normalisation, enrichment, persistence
+  api/           health + ingestion routers
+  synthetic/     reproducible organisation generator
+data/
+  priors.yaml        all numeric assumptions with provenance
+  threat_scenarios.yaml · controls_catalog.yaml
+  frameworks/        NIST · ISO · CIS · CERT-In · DPDP mappings
+  fixtures/          offline EPSS, KEV and tool exports
+context/           compact encoded session state + dictionary
+docs/decisions.md   architectural decision records
+scripts/seed_db.py  idempotent database seeding
+tests/              core · ingest · api · e2e
 ```
 
 ---
 
-## Assumptions and Data Provenance
+## Roadmap
 
-The system is demonstrated on synthetic and public data:
-- **Input Provenance:** Every monetary API response explicitly tags `"input_provenance": "synthetic|public_prior|ingested"` and provides an `assumption_warning`.
-- **Anchors:** All loss component priors and frequency distributions reside in `data/priors.yaml` with explicit source references, confidence levels (`low|med|high`), and PERT parameters (`min, mode, max`). Anchor references cite the IBM Cost of a Data Breach India benchmark and DPDP Act 2023 statutory penalty limits.
+```text
+Sprint 0-3  ████████████████████░░░░░░░░   50%   foundation · data · contracts · ingestion
+Sprint 4    ░░░░░░░░░░░░░░░░░░░░░░░░░░░    FAIR quant engine + risk API
+Sprint 5    ░░░░░░░░░░░░░░░░░░░░░░░░░░░    MILP optimiser + frontier
+Sprint 6    ░░░░░░░░░░░░░░░░░░░░░░░░░░░    What-if · frameworks · NLQ · dashboards
+```
 
 ---
 
 ## Limitations
 
 - Enterprise connectors are not implemented; adapters read documented CSV/JSON exports.
-- Loss magnitudes are priors with wide ranges, not measured Indian loss data.
-- Outputs are decision-support estimates; the optimisation result is exact **given** the modelled inputs.
-- Independence assumptions: controls combine multiplicatively; a shared systemic factor models only mass-exploitation correlation.
+- Loss magnitudes are sourced priors with wide ranges, not measured Indian loss data.
+- Outputs are decision-support estimates; the optimiser is exact **given** the modelled inputs.
+- Controls combine multiplicatively; only mass-exploitation correlation is modelled explicitly.
+- The quant engine, optimiser and dashboards are still under active development.
+
+---
+
+## Cite this project
+
+`CITATION.cff` is included, so GitHub offers a **Cite this repository** button.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, ground rules and the sprint workflow.
+
+## License
+
+Released under the [MIT License](LICENSE).
