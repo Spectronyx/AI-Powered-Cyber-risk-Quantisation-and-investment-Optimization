@@ -1,0 +1,137 @@
+# Threat Scenario Catalog
+# Canonical threat scenarios for Cyber Risk Quantification (SIH26105)
+
+scenarios:
+  - id: "scen_ransomware"
+    name: "ransomware"
+    title: "Enterprise Ransomware & System Extortion"
+    description: "Malicious payload encryption of critical file systems and databases following perimeter compromise or lateral movement."
+    applies_to_asset_types:
+      - "web_app"
+      - "database"
+      - "endpoint_fleet"
+      - "cloud_workload"
+    mode: "vuln_driven"
+    tef:
+      min: 0.05
+      mode: 0.20
+      max: 0.60
+      unit: "events_per_year"
+      source: "data/priors.yaml:threat_event_frequencies.ransomware"
+      confidence: "low"
+    loss_components:
+      - "incident_response_cost"
+      - "recovery_replacement_cost"
+      - "downtime_loss"
+      - "reputation_damage"
+    regulatory_applicable: false
+
+  - id: "scen_data_exfiltration"
+    name: "data_exfiltration"
+    title: "Customer & Personal Data Exfiltration Breach"
+    description: "Unauthorized data exfiltration targeting sensitive customer personal data and financial records."
+    applies_to_asset_types:
+      - "database"
+      - "web_app"
+      - "cloud_workload"
+    mode: "vuln_driven"
+    tef:
+      min: 0.10
+      mode: 0.35
+      max: 0.85
+      unit: "events_per_year"
+      source: "data/priors.yaml:threat_event_frequencies.data_exfiltration"
+      confidence: "low"
+    loss_components:
+      - "incident_response_cost"
+      - "legal_and_notification"
+      - "regulatory_penalties"
+      - "reputation_damage"
+    regulatory_applicable: true
+
+  - id: "scen_account_takeover"
+    name: "account_takeover"
+    title: "Credential Compromise & Privileged Account Takeover"
+    description: "Compromise of privileged identities via phishing, credential stuffing, or session hijacking."
+    applies_to_asset_types:
+      - "identity_provider"
+      - "web_app"
+      - "cloud_workload"
+    mode: "control_driven"
+    tef:
+      min: 0.20
+      mode: 0.60
+      max: 1.50
+      unit: "events_per_year"
+      source: "data/priors.yaml:threat_event_frequencies.account_takeover"
+      confidence: "low"
+    loss_components:
+      - "incident_response_cost"
+      - "downtime_loss"
+      - "legal_and_notification"
+    regulatory_applicable: true
+
+  - id: "scen_ddos"
+    name: "ddos"
+    title: "Volumetric & Application Distributed Denial of Service"
+    description: "Distributed denial-of-service attack degrading external availability of customer-facing services."
+    applies_to_asset_types:
+      - "web_app"
+      - "network_device"
+    mode: "control_driven"
+    tef:
+      min: 0.10
+      mode: 0.40
+      max: 1.20
+      unit: "events_per_year"
+      source: "data/priors.yaml:threat_event_frequencies.ddos"
+      confidence: "low"
+    loss_components:
+      - "incident_response_cost"
+      - "downtime_loss"
+    regulatory_applicable: false
+
+  - id: "scen_insider_misuse"
+    name: "insider_misuse"
+    title: "Privileged Insider Abuse & Data Theft"
+    description: "Intentional abuse of authorized privileged access to exfiltrate proprietary IP or sabotage core operations."
+    applies_to_asset_types:
+      - "database"
+      - "identity_provider"
+      - "ot_system"
+    mode: "control_driven"
+    tef:
+      min: 0.02
+      mode: 0.10
+      max: 0.30
+      unit: "events_per_year"
+      source: "data/priors.yaml:threat_event_frequencies.insider_misuse"
+      confidence: "low"
+    loss_components:
+      - "incident_response_cost"
+      - "legal_and_notification"
+      - "regulatory_penalties"
+      - "reputation_damage"
+    regulatory_applicable: true
+
+  - id: "scen_third_party_compromise"
+    name: "third_party_compromise"
+    title: "Third-Party Vendor & Supply-Chain Compromise"
+    description: "Security breach originating within a connected third-party SaaS vendor or external service provider."
+    applies_to_asset_types:
+      - "cloud_workload"
+      - "web_app"
+      - "ot_system"
+    mode: "control_driven"
+    tef:
+      min: 0.05
+      mode: 0.25
+      max: 0.70
+      unit: "events_per_year"
+      source: "data/priors.yaml:threat_event_frequencies.third_party_compromise"
+      confidence: "low"
+    loss_components:
+      - "incident_response_cost"
+      - "recovery_replacement_cost"
+      - "downtime_loss"
+    regulatory_applicable: false

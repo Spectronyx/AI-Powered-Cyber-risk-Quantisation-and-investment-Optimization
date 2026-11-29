@@ -1,0 +1,49 @@
+{
+  "framework": "ISO/IEC 27001:2022 Annex A",
+  "version": "2022",
+  "source": "ISO/IEC 27001:2022 Annex A controls, https://www.iso.org/standard/82772.html",
+  "controls": [
+    {
+      "id": "ISO-A.9.4.2",
+      "title": "Secure authentication and strong credentials",
+      "category": "Identity and access management",
+      "action_ids": ["act_mfa_privileged"]
+    },
+    {
+      "id": "ISO-A.12.2.1",
+      "title": "Protection against malware and malicious code",
+      "category": "Operations security",
+      "action_ids": ["act_edr_managed"]
+    },
+    {
+      "id": "ISO-A.12.3.1",
+      "title": "Information backup and restoration testing",
+      "category": "Operations security",
+      "action_ids": ["act_immutable_backup"]
+    },
+    {
+      "id": "ISO-A.10.1.1",
+      "title": "Policy on the use of cryptographic controls and data protection",
+      "category": "Cryptography",
+      "action_ids": ["act_dlp_and_tokenization"]
+    },
+    {
+      "id": "ISO-A.13.1.1",
+      "title": "Network security and segregation of networks",
+      "category": "Network security",
+      "action_ids": ["act_cloud_anti_ddos"]
+    },
+    {
+      "id": "ISO-A.13.1.3",
+      "title": "Segregation in networks supporting critical business services",
+      "category": "Network security",
+      "action_ids": ["act_zero_trust_segmentation"]
+    },
+    {
+      "id": "ISO-A.15.1.1",
+      "title": "Information security in supplier relationships",
+      "category": "Supplier relationships",
+      "action_ids": ["act_vendor_risk_governance"]
+    }
+  ]
+}
